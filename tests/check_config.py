@@ -1,4 +1,5 @@
 """Simple checks on config.yaml, the translations, AppArmor and the iPhone profile."""
+import json
 import pathlib
 import plistlib
 import re
@@ -34,6 +35,11 @@ for line in (app / "drivers" / "packages.tsv").read_text(encoding="utf8").splitl
     if not line.startswith("#"):
         state, package, note = line.split("\t")
         assert state in ("add", "skip") and package and note, line
+
+# release-please changes the version on the marked line of config.yaml.
+manifest = json.loads((root / ".release-please-manifest.json").read_text(encoding="utf8"))
+assert manifest["."] in ("0.0.0", config["version"]), "the version of config.yaml is set by release pull requests"
+assert re.search(r'^version: "[\d.]+" # x-release-please-version$', (app / "config.yaml").read_text(encoding="utf8"), re.M)
 
 # Home Assistant needs this file to accept the repository, and reads every config.* as an app.
 repository = yaml.safe_load((root / "repository.yaml").read_text(encoding="utf8"))

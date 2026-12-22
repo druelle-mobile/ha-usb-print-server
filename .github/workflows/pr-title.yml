@@ -1,0 +1,22 @@
+name: Pull request title
+
+# The title becomes the commit on main, from which the next version is computed.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Pull request title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: |
+          if ! printf '%s\n' "$TITLE" | grep -qE '^(feat|fix|docs|ci|test|refactor|chore)(\([a-z0-9 _-]+\))?!?: .+'; then
+            echo "::error::Start the title with feat:, fix:, docs:, ci:, test:, refactor: or chore: (see the README)."
+            exit 1
+          fi
+        env:
+          TITLE: ${{ github.event.pull_request.title }}

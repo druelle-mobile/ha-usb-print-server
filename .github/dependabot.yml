@@ -5,7 +5,12 @@ updates:
     directory: /usb_print_server
     schedule:
       interval: weekly
+    commit-message:
+      prefix: fix # changes the app: leads to a new version
+      include: scope
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: ci # does not change the app
