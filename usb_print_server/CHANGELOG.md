@@ -2,11 +2,8 @@
 
 ## 2026.12.23
 
-- Any supported USB printer is detected and set up on its own; several can be used at once.
-- HP (HPLIP) and Brother (brlaser) drivers added to the Samsung one (SpliX), plus generic
-  PCL XL, PostScript and PCL drivers for unknown models that speak these languages.
-- New app name and slug: remove the former "Imprimante ML-1670" app before installing this one.
+First version:
 
-## 2026.12.22
-
-- First version, for the Samsung ML-1670 only.
+- USB printers are detected and set up on their own; several can be used at once.
+- HP (HPLIP), Samsung (SpliX) and Brother (brlaser) drivers, plus generic PCL XL, PostScript and PCL
+  drivers for other models that speak these languages.

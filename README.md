@@ -36,14 +36,17 @@ maker (Canon LBP2900…).
 
 You need Home Assistant OS on a 64-bit PC (`amd64`).
 
-1. Install the **Samba share** app, choose a password in its configuration and start it.
-2. Copy the `usb_print_server` folder of this repository to the `local_apps` share
-   (`\\YOUR_HA_IP\local_apps` in Windows Explorer).
-3. In **Settings > Apps > App store**, open the ⋮ menu, choose **Check for updates** and reload the page.
-4. Install the app from the local apps section. The image is built on your machine: allow several minutes.
-5. In **Configuration**, set **Allowed networks** to your own network, for example `192.168.1.0/24`.
-6. Turn on **Start on boot** and **Watchdog**, then start the app.
-7. Plug the printer in and switch it on. The **Log** shows the address to use:
+1. Add this repository to the app store:
+
+   [![Add the repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-usb-print-server)
+
+   Or by hand: **Settings > Apps > App store > ⋮ > Repositories**, then paste
+   `https://github.com/druelle-mobile/ha-usb-print-server`.
+2. Open **Serveur d'impression USB** in the store and choose **Install**. The image is built on your
+   machine: allow several minutes.
+3. In **Configuration**, set **Allowed networks** to your own network, for example `192.168.1.0/24`.
+4. Turn on **Start on boot** and **Watchdog**, then start the app.
+5. Plug the printer in and switch it on. The **Log** shows the address to use:
 
    ```
    Queue Brother-HL-2130 ready, driver "Brother HL-2130 series". Address: http://<Home Assistant IP>:631/printers/Brother-HL-2130
@@ -95,11 +98,10 @@ If it works, please report it so that the printer can be recognised for everyone
 
 ## Updating
 
-Copy the new version of the `usb_print_server` folder over the old one, then choose **Check for updates**
-in the app store and update the app.
+New versions show up in Home Assistant like those of any other app. The image is rebuilt with the latest
+Alpine packages, including security fixes.
 
-To get the latest security fixes without a new version, change `version` in `config.yaml` yourself.
-**Rebuild** is not enough: it reuses the packages that were already downloaded.
+**Rebuild** alone does not bring fixes: it reuses the packages that were already downloaded.
 
 ## Troubleshooting
 
@@ -111,7 +113,7 @@ To get the latest security fixes without a new version, change `version` in `con
 | A device cannot find the printer, or access is denied | Use the IP address, not `homeassistant.local`, and check **Allowed networks**. |
 | A job keeps waiting | It prints when the printer is back, and is cancelled after 12 hours. Restarting the app loses it. |
 | `Self-test … FAILED` in the log | The lines that follow give the reason. |
-| "Permission denied" at startup | The AppArmor profile may be too strict. Remove `apparmor.txt`, change `version`, update, and report it. |
+| "Permission denied" at startup | The AppArmor profile may be too strict. Please report it with the lines from the log. |
 
 ## Security
 
@@ -174,16 +176,17 @@ que le pilote de leur fabricant (Canon LBP2900…).
 
 Il faut Home Assistant OS sur un PC 64 bits (`amd64`).
 
-1. Installez l'application **Samba share**, choisissez un mot de passe dans sa configuration et démarrez-la.
-2. Copiez le dossier `usb_print_server` de ce dépôt dans le partage `local_apps`
-   (`\\IP_DE_HA\local_apps` dans l'Explorateur Windows).
-3. Dans **Paramètres > Applications > Boutique**, ouvrez le menu ⋮, choisissez **Rechercher des mises à
-   jour** et rechargez la page.
-4. Installez l'application depuis la section des applications locales. L'image est construite sur votre
-   machine : comptez plusieurs minutes.
-5. Dans **Configuration**, indiquez votre réseau dans **Réseaux autorisés**, par exemple `192.168.1.0/24`.
-6. Activez **Lancer au démarrage** et **Chien de garde**, puis démarrez l'application.
-7. Branchez l'imprimante et allumez-la. Le **Journal** (en anglais) donne l'adresse à utiliser :
+1. Ajoutez ce dépôt à la boutique d'applications :
+
+   [![Ajouter le dépôt à Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fdruelle-mobile%2Fha-usb-print-server)
+
+   Ou à la main : **Paramètres > Applications > Boutique > ⋮ > Dépôts**, puis collez
+   `https://github.com/druelle-mobile/ha-usb-print-server`.
+2. Ouvrez **Serveur d'impression USB** dans la boutique et choisissez **Installer**. L'image est construite
+   sur votre machine : comptez plusieurs minutes.
+3. Dans **Configuration**, indiquez votre réseau dans **Réseaux autorisés**, par exemple `192.168.1.0/24`.
+4. Activez **Lancer au démarrage** et **Chien de garde**, puis démarrez l'application.
+5. Branchez l'imprimante et allumez-la. Le **Journal** (en anglais) donne l'adresse à utiliser :
 
    ```
    Queue Brother-HL-2130 ready, driver "Brother HL-2130 series". Address: http://<Home Assistant IP>:631/printers/Brother-HL-2130
@@ -237,11 +240,10 @@ Si ça marche, signalez-le pour que l'imprimante soit reconnue chez tout le mond
 
 ### Mise à jour
 
-Copiez la nouvelle version du dossier `usb_print_server` par-dessus l'ancienne, puis choisissez **Rechercher
-des mises à jour** dans la boutique et mettez l'application à jour.
+Les nouvelles versions apparaissent dans Home Assistant comme pour toute autre application. L'image est
+reconstruite avec les derniers paquets Alpine, correctifs de sécurité compris.
 
-Pour obtenir les derniers correctifs de sécurité sans nouvelle version, changez vous-même `version` dans
-`config.yaml`. **Reconstruire** ne suffit pas : les paquets déjà téléchargés seraient réutilisés.
+**Reconstruire** seul n'apporte pas de correctifs : les paquets déjà téléchargés sont réutilisés.
 
 ### Dépannage
 
@@ -253,7 +255,7 @@ Pour obtenir les derniers correctifs de sécurité sans nouvelle version, change
 | Un appareil ne trouve pas l'imprimante, ou l'accès est refusé | Utilisez l'adresse IP, pas `homeassistant.local`, et vérifiez **Réseaux autorisés**. |
 | Un travail reste en attente | Il part quand l'imprimante revient et il est annulé après 12 heures. Redémarrer l'application le perd. |
 | `Self-test … FAILED` dans le journal | Les lignes suivantes donnent la raison. |
-| « Permission denied » au démarrage | Le profil AppArmor est peut-être trop strict. Retirez `apparmor.txt`, changez `version`, mettez à jour et signalez-le. |
+| « Permission denied » au démarrage | Le profil AppArmor est peut-être trop strict. Signalez-le avec les lignes du journal. |
 
 ### Sécurité
 
