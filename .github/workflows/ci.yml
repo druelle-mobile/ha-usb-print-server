@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      all_drivers:
+        description: Print a page with every driver instead of a sample (slow)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scripts
+        run: |
+          shellcheck -s dash usb_print_server/rootfs/usr/local/bin/* \
+            usb_print_server/rootfs/usr/share/print-server/prepare-image.sh
+          shellcheck tests/*.sh .github/weekly/*.sh
+      - name: Configuration and iPhone profile
+        run: python3 tests/check_config.py
+
+  drivers:
+    name: Drivers (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lookup, pages-0, pages-1, pages-2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --pull --build-arg BUILD_VERSION=ci -t print-server-test usb_print_server
+      - name: Test the driver catalog
+        run: tests/drivers.sh print-server-test ${{ matrix.part }}
+        env:
+          EVERY: ${{ inputs.all_drivers && '1' || '40' }}
+      - name: Write the printer list
+        if: matrix.part == 'lookup'
+        run: |
+          docker run --rm --entrypoint cat print-server-test /usr/share/print-server/drivers/index.tsv > index.tsv
+          python3 docs/printer-list.py index.tsv > PRINTERS.md
+          docker run --rm --entrypoint /bin/sh print-server-test -c \
+            '{ apk info -v 2> /dev/null; cat /usr/share/print-server/drivers/packages.txt; } | sort -u' > packages.txt
+          diff -u docs/PRINTERS.md PRINTERS.md > /dev/null \
+            || echo "::notice::docs/PRINTERS.md is out of date, replace it with the \"printers\" artifact."
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.part == 'lookup'
+        with:
+          name: printers
+          path: |
+            PRINTERS.md
+            packages.txt
+
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --pull --build-arg BUILD_VERSION=ci -t print-server-test usb_print_server
+      - name: Test the app (printing, access control, recovery)
+        run: tests/integration.sh print-server-test

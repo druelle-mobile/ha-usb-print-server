@@ -1,0 +1,102 @@
+#!/bin/sh
+# Finds the driver of a printer in the catalog.
+#   find-driver DEVICE_ID [MAKE_AND_MODEL]   from what the USB printer reports
+#   find-driver --name "Samsung ML-1660"     from a driver name
+# Prints one line: status, driver name, PPD file, toner save option (tab separated).
+# Status: ok, generic (guessed from the printer language), unsupported (the 3rd field
+# then holds the reason) or none (the 2nd field then holds similar driver names, or "-").
+INDEX=${INDEX:-/usr/share/print-server/drivers/index.tsv}
+
+mode=id
+[ "${1:-}" = --name ] && { mode=name; shift; }
+
+# Values go through the environment: awk -v would interpret backslashes.
+MODE=$mode ID=${1:-} NAME=${2:-} exec awk -F '\t' '
+# Same simplification as in build-catalog.py.
+function clean(s) {
+    s = tolower(s)
+    gsub(/\+/, " plus ", s)
+    gsub(/\([^)]*\)/, " ", s)
+    gsub(/hewlett[- ]packard/, "hp", s)
+    sub(/^hp-/, "hp ", s)
+    gsub(/[ _,;]+/, " ", s)
+    s = " " s " "
+    gsub(/  +/, " ", s)
+    gsub(/ series /, " ", s)
+    gsub(/ printer /, " ", s)
+    gsub(/ hpijs /, " ", s)
+    gsub(/^ +| +$/, "", s)
+    return s
+}
+function first(s) { sub(/ .*/, "", s); return s }
+function model_key(make, model) {
+    model = clean(model)
+    while (first(model) == make && model != "") if (!sub(/^[^ ]* /, "", model)) model = ""
+    gsub(/[^a-z0-9]/, "", model)
+    return model
+}
+function common(a, b,    n) {
+    n = 0
+    while (n < length(a) && substr(a, n + 1, 1) == substr(b, n + 1, 1)) n++
+    return n
+}
+BEGIN {
+    mode = ENVIRON["MODE"]
+    if (mode == "name") {
+        wanted = clean(ENVIRON["ID"])
+        make = first(wanted)
+        model = model_key(make, wanted)
+        if (make == "generic") model = tolower(model)
+    } else {
+        n = split(ENVIRON["ID"], part, ";")
+        for (i = 1; i <= n; i++) {
+            p = index(part[i], ":")
+            if (!p) continue
+            field = toupper(substr(part[i], 1, p - 1))
+            gsub(/^ +| +$/, "", field)
+            value = substr(part[i], p + 1)
+            if (field == "MFG" || field == "MANUFACTURER") mfg = value
+            else if (field == "MDL" || field == "MODEL") mdl = value
+            else if (field == "CMD" || field == "COMMAND SET") cmd = toupper(value)
+        }
+        if (mfg == "" || mdl == "") { mfg = ENVIRON["NAME"]; mdl = ENVIRON["NAME"] }
+        make = first(clean(mfg))
+        model = model_key(make, mdl)
+    }
+    key = make "|" model
+    # Same printer with options such as duplex or network: M404dn is an M404.
+    base = ""
+    if (match(model, /[0-9][dfntwx]+$/) && RLENGTH <= 4) base = make "|" substr(model, 1, RSTART)
+    best = 4   # shortest common beginning worth suggesting
+}
+$1 == key { hit = $0 }
+$1 == base { base_hit = $0 }
+$1 ~ /^generic\|/ { generic[substr($1, 9)] = $0 }
+$1 !~ /^generic\|/ && $3 != "-" && index($1, make "|") == 1 {
+    n = common(model, substr($1, length(make) + 2))
+    if (n > best) { best = n; names = ""; count = 0; split("", seen) }
+    if (n == best && count < 4 && !($2 in seen)) {
+        seen[$2] = 1
+        names = names (names == "" ? "" : ", ") $2
+        count++
+    }
+}
+function show(status, row,    f) {
+    split(row, f, "\t")
+    printf "%s\t%s\t%s\t%s\n", status, f[2], (f[3] == "-" ? f[4] : f[3]), f[5]
+}
+END {
+    if (hit == "") hit = base_hit
+    if (hit != "") { split(hit, h, "\t"); show(h[3] == "-" ? "unsupported" : "ok", hit); exit }
+    if (mode == "id") {
+        # Inkjets also announce PCL, but in a form the generic drivers do not produce.
+        gsub(/[ :]/, ",", cmd)
+        cmd = "," cmd ","
+        language = ""
+        if (cmd ~ /,(PCLXL|PCL-XL|PCL6|PXL),/) language = "pclxl"
+        else if (cmd ~ /,(POSTSCRIPT|PS|PS3|BRSCRIPT)[^,]*,/) language = "ps"
+        else if (cmd ~ /,(PCL|PCL5|PCL5E|PCL5C|PCL4),/ && cmd !~ /DESKJET|DESIGNJET|PCL3|LIDIL|DYN/) language = "pcl"
+        if (language != "" && (language in generic)) { show("generic", generic[language]); exit }
+    }
+    printf "none\t%s\t-\t-\n", (names == "" ? "-" : names)
+}' "$INDEX"

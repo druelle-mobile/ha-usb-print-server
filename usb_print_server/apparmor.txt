@@ -1,0 +1,60 @@
+#include <tunables/global>
+
+profile usb_print_server flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Switch user for the filters, manage the spool, listen on 631.
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability fsetid,
+  capability kill,
+  capability net_bind_service,
+  capability setgid,
+  capability setuid,
+
+  # Printing over TCP; libusb uses netlink. No raw network, mount or ptrace.
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  network netlink dgram,
+  network unix stream,
+  network unix dgram,
+  unix,
+  signal,
+
+  # Programs and libraries: read and execute only.
+  / r,
+  /{usr/,usr/local/,}{bin,sbin}/ r,
+  /{usr/,usr/local/,}{bin,sbin}/** mrix,
+  /{usr/,}lib/{,**} mrix,
+  /usr/share/{,**} r,
+  /etc/{,**} r,
+
+  # Writes are limited to CUPS state and the app's own data.
+  /etc/cups/{,**} rwkl,
+  /data/{,**} rwkl,
+  /run/{,**} rwkl,
+  /var/{,**} rwkl,
+  /tmp/{,**} rwkl,
+  /dev/shm/{,**} rwkl,
+
+  # The Supervisor API is of no use here.
+  deny /run/supervisor/** rwklx,
+  deny /var/run/supervisor/** rwklx,
+
+  # USB printer.
+  /dev/ r,
+  /dev/bus/usb/{,**} rw,
+  /sys/bus/{,**} r,
+  /sys/class/{,**} r,
+  /sys/devices/{,**} r,
+
+  /dev/{null,zero,full,random,urandom,tty} rw,
+  /dev/{pts,fd}/{,**} rw,
+  /proc/{,**} r,
+  /sys/fs/cgroup/{,**} r,
+  /sys/kernel/mm/transparent_hugepage/** r,
+}

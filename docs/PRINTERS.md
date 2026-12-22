@@ -1,0 +1,1482 @@
+# Printers
+
+Generated from the driver catalog by [printer-list.py](printer-list.py): do not edit.
+
+1303 models have a driver. Models of the same family often work too: if yours is close to one
+of these but is not recognised, see [Forcing a driver](../README.md#forcing-a-driver).
+Printers of any brand that speak PCL XL, PostScript or PCL 5 use a generic driver.
+
+A driver being listed does not mean that it was tried on the real printer.
+
+| Brand | Models |
+| --- | --- |
+| [Apollo](#apollo) | 8 |
+| [Brother](#brother) | 102 |
+| [Dell](#dell) | 2 |
+| [HP](#hp) | 1124 |
+| [Lexmark](#lexmark) | 1 |
+| [Samsung](#samsung) | 46 |
+| [Toshiba](#toshiba) | 1 |
+| [Xerox](#xerox) | 19 |
+
+## Supported
+
+### Apollo
+
+- 2100
+- 2150
+- 2200
+- 2500
+- 2600
+- 2650
+- P2000-u
+- P2250
+
+### Brother
+
+- DCP-1510
+- DCP-1600
+- DCP-1610W
+- DCP-7010
+- DCP-7020
+- DCP-7030
+- DCP-7040
+- DCP-7055
+- DCP-7055W
+- DCP-7060D
+- DCP-7065DN
+- DCP-7070DW
+- DCP-7080
+- DCP-7080D
+- DCP-8065DN
+- DCP-B7500D
+- DCP-L2500D
+- DCP-L2510D
+- DCP-L2520D
+- DCP-L2520DW
+- DCP-L2537DW
+- DCP-L2540DW
+- DCP-L2550DW
+- DCP-L2560DW
+- DocuPrint P265 dw
+- FAX-2820
+- FAX-2840
+- HL-1110
+- HL-1200
+- HL-1210W
+- HL-1430
+- HL-2030
+- HL-2130
+- HL-2140
+- HL-2150N
+- HL-2220
+- HL-2230
+- HL-2240
+- HL-2240D
+- HL-2250DN
+- HL-2260
+- HL-2260D
+- HL-2270DW
+- HL-2280DW
+- HL-5030
+- HL-5040
+- HL-5140
+- HL-5250DN
+- HL-5350DN
+- HL-5370DW
+- HL-5450DN
+- HL-L1232W
+- HL-L2300D
+- HL-L2305
+- HL-L2310D
+- HL-L2320D
+- HL-L2325DW
+- HL-L2335D
+- HL-L2340D
+- HL-L2350DW
+- HL-L2360D
+- HL-L2370DN
+- HL-L2375DW
+- HL-L2380DW
+- HL-L2390DW
+- HL-L2400D
+- HL-L2400DW
+- HL-L2400DWE
+- HL-L2402D
+- HL-L2405W
+- HL-L2440DW
+- HL-L2460DW
+- HL-L2480DW
+- HL-L5000D
+- LJ2650DN
+- MFC-1810
+- MFC-1910W
+- MFC-7240
+- MFC-7320
+- MFC-7340
+- MFC-7360N
+- MFC-7365DN
+- MFC-7420
+- MFC-7440N
+- MFC-7460DN
+- MFC-7860DW
+- MFC-8440
+- MFC-8710DW
+- MFC-8860DN
+- MFC-9160
+- MFC-L2685DW
+- MFC-L2690DW
+- MFC-L2700DN
+- MFC-L2700DW
+- MFC-L2710DN
+- MFC-L2710DW
+- MFC-L2740DW
+- MFC-L2750DW
+- MFC-L2800DW
+- MFC-L5800DW
+- Test Driver
+- Test Driver Duplex
+
+### Dell
+
+- 1100
+- 1110
+
+### HP
+
+#### Color LaserJet
+
+- Color LaserJet
+- Color LaserJet 5
+- Color LaserJet 5/5M
+- Color LaserJet 2500
+- Color LaserJet 2550
+- Color LaserJet 2605
+- Color LaserJet 2700
+- Color LaserJet 2800
+- Color LaserJet 3000
+- Color LaserJet 3700
+- Color LaserJet 3700n
+- Color LaserJet 3800
+- Color LaserJet 4500
+- Color LaserJet 4550
+- Color LaserJet 4600
+- Color LaserJet 4610
+- Color LaserJet 4650
+- Color LaserJet 4700
+- Color LaserJet 4730mfp
+- Color LaserJet 5500
+- Color LaserJet 5550
+- Color LaserJet 5700
+- Color LaserJet 6700
+- Color LaserJet 6701
+- Color LaserJet 8500
+- Color LaserJet 8550
+- Color LaserJet 9500
+- Color LaserJet 9500 MFP
+- Color LaserJet CM1015
+- Color LaserJet cm1312 MFP
+- Color LaserJet cm1312nfi MFP
+- Color LaserJet cm2320 MFP
+- Color LaserJet cm2320fxi MFP
+- Color LaserJet cm2320n MFP
+- Color LaserJet cm2320nf MFP
+- Color LaserJet cm3530 MFP
+- Color LaserJet cm4540 MFP
+- Color LaserJet cm4730 MFP
+- Color LaserJet cm6030 MFP
+- Color LaserJet cm6040 MFP
+- Color LaserJet cm6049 MFP
+- Color LaserJet CP1510
+- Color LaserJet cp1518ni
+- Color LaserJet CP2020
+- Color LaserJet cp2025dn
+- Color LaserJet CP3505
+- Color LaserJet CP3525
+- Color LaserJet CP4005
+- Color LaserJet cp4020
+- Color LaserJet CP4020-CP4520
+- Color LaserJet cp4520
+- Color LaserJet CP5220
+- Color LaserJet cp5225dn
+- Color LaserJet cp5520
+- Color LaserJet CP6015
+- Color LaserJet E45028
+- Color LaserJet E55040
+- Color LaserJet E65050 E65060
+- Color LaserJet E65150 E65160
+- Color LaserJet E67550 E67560
+- Color LaserJet E67650 E67660
+- Color LaserJet E75245
+- Color LaserJet E85055
+- Color LaserJet Flow 5800
+- Color LaserJet Flow 6800
+- Color LaserJet Flow E57540
+- Color LaserJet Flow MFP M680
+- Color LaserJet flow MFP M880
+- Color LaserJet Flow X579
+- Color LaserJet Flow X580
+- Color LaserJet Flow X57945
+- Color LaserJet FlowMFP M578
+- Color LaserJet FlowMFP M776
+- Color LaserJet M153-M154
+- Color LaserJet M155-M156
+- Color LaserJet M253-M254
+- Color LaserJet M255-M256
+- Color LaserJet M455
+- Color LaserJet M552
+- Color LaserJet M553
+- Color LaserJet M554
+- Color LaserJet M555
+- Color LaserJet M651
+- Color LaserJet M652 M653
+- Color LaserJet M750
+- Color LaserJet M751
+- Color LaserJet M855
+- Color LaserJet M856
+- Color LaserJet MFP 5800
+- Color LaserJet MFP 6800
+- Color LaserJet MFP 6801
+- Color LaserJet MFP E785
+- Color LaserJet MFP E47528
+- Color LaserJet MFP E57540
+- Color LaserJet MFP E77422
+- Color LaserJet MFP E77428
+- Color LaserJet MFP E78223
+- Color LaserJet MFP E78228
+- Color LaserJet MFP E78323-25-30
+- Color LaserJet MFP E78523
+- Color LaserJet MFP E78528
+- Color LaserJet MFP M178-M181
+- Color LaserJet MFP M182-M185
+- Color LaserJet MFP M278-M281
+- Color LaserJet MFP M282-M285
+- Color LaserJet MFP M480
+- Color LaserJet MFP M577
+- Color LaserJet MFP M578
+- Color LaserJet MFP M680
+- Color LaserJet MFP M681 M682
+- Color LaserJet MFP M776
+- Color LaserJet MFP X677
+- Color LaserJet MFP X67755
+- Color LaserJet MFP X67765
+- Color LaserJet MFP X77830
+- Color LaserJet Pro 4201
+- Color LaserJet Pro M252
+- Color LaserJet Pro M452
+- Color LaserJet Pro M453-4
+- Color LaserJet Pro M478f-9f
+- Color LaserJet Pro M479
+- Color LaserJet Pro MFP M177fw
+- Color LaserJet Pro MFP M274
+- Color LaserJet Pro MFP M277
+- Color LaserJet Pro MFP M377
+- Color LaserJet Pro MFP M476
+- Color LaserJet Pro MFP M477
+- Color LaserJet Pro MFP M481
+- Color LaserJet X654
+- Color LaserJet X65455
+- Color LaserJet X65465
+
+#### LaserJet
+
+- LaserJet 4
+- LaserJet 4 Plus
+- LaserJet 4l
+- LaserJet 4ML
+- LaserJet 4MP
+- LaserJet 4si
+- LaserJet 4Si/4Si MX 600 dpi
+- LaserJet 4v
+- LaserJet 4V/4MV
+- LaserJet 5l
+- LaserJet 5P
+- LaserJet 5Si
+- LaserJet 5Si Mopier
+- LaserJet 6l
+- LaserJet 6mp
+- LaserJet 6p
+- LaserJet 6P/6MP
+- LaserJet 100 color MFP M175
+- LaserJet 200 color M251
+- LaserJet 200 color MFP M275
+- LaserJet 200 color MFP M276
+- LaserJet 400 M401
+- LaserJet 400 M401dne
+- LaserJet 400 MFP M425
+- LaserJet 500 color M551
+- LaserJet 500 color MFP M570
+- LaserJet 500 color MFP M575
+- LaserJet 500 MFP M525
+- LaserJet 600 M601 M602 M603
+- LaserJet 700 color MFP M775
+- LaserJet 700 M712
+- LaserJet 1010
+- LaserJet 1012
+- LaserJet 1015
+- LaserJet 1100
+- LaserJet 1100a
+- LaserJet 1100xi
+- LaserJet 1150
+- LaserJet 1160
+- LaserJet 1200
+- LaserJet 1220
+- LaserJet 1220se
+- LaserJet 1300
+- LaserJet 1320
+- LaserJet 2100
+- LaserJet 2200
+- LaserJet 2300
+- LaserJet 2410
+- LaserJet 2420
+- LaserJet 2430
+- LaserJet 3015
+- LaserJet 3020
+- LaserJet 3020 3030
+- LaserJet 3030
+- LaserJet 3050
+- LaserJet 3052
+- LaserJet 3055
+- LaserJet 3100
+- LaserJet 3150
+- LaserJet 3200
+- LaserJet 3200m
+- LaserJet 3300
+- LaserJet 3300 3310 3320
+- LaserJet 3330
+- LaserJet 3380
+- LaserJet 3390
+- LaserJet 3392
+- LaserJet 4000
+- LaserJet 4050
+- LaserJet 4100
+- LaserJet 4100 MFP
+- LaserJet 4150
+- LaserJet 4200
+- LaserJet 4240
+- LaserJet 4250
+- LaserJet 4300
+- LaserJet 4345 MFP
+- LaserJet 4350
+- LaserJet 5000
+- LaserJet 5100
+- LaserJet 5200
+- LaserJet 5200L
+- LaserJet 5200LX
+- LaserJet 5501
+- LaserJet 5502
+- LaserJet 6500
+- LaserJet 6501
+- LaserJet 8000
+- LaserJet 8100
+- LaserJet 8100 MFP
+- LaserJet 8150
+- LaserJet 8150 MFP
+- LaserJet 8501
+- LaserJet 9000
+- LaserJet 9000 MFP
+- LaserJet 9040
+- LaserJet 9040 9050 MFP
+- LaserJet 9040 MFP
+- LaserJet 9050
+- LaserJet 9050 MFP
+- LaserJet 9055 9065 MFP
+- LaserJet 9055mfp
+- LaserJet 9065mfp
+- LaserJet CM1410
+- LaserJet cm1411fn
+- LaserJet cm1412fn
+- LaserJet cm1413fn
+- LaserJet cm1415fn
+- LaserJet cm1415fnw
+- LaserJet cm1416fnw
+- LaserJet cm1417fnw
+- LaserJet cm1418fnw
+- LaserJet color flow MFP M575
+- LaserJet CP1520
+- LaserJet E40040
+- LaserJet E50145
+- LaserJet E60055-E60075
+- LaserJet E60155
+- LaserJet E60165
+- LaserJet E60175
+- LaserJet E62555-E62575
+- LaserJet E62655-E62675
+- LaserJet Flow MFP 5602
+- LaserJet Flow MFP 6600
+- LaserJet Flow MFP E52645
+- LaserJet flow MFP M525
+- LaserJet Flow MFP M528
+- LaserJet Flow MFP M630
+- LaserJet flow MFP M830
+- LaserJet Flow MFP X530
+- LaserJet Flow MFP X627
+- LaserJet M14-M17
+- LaserJet M101-M106
+- LaserJet M109-M112
+- LaserJet M207-M212
+- LaserJet M406
+- LaserJet M407
+- LaserJet M506
+- LaserJet M507
+- LaserJet M604 M605 M606
+- LaserJet M607 M608 M609
+- LaserJet M610 M611 M612
+- LaserJet M806
+- LaserJet M1522 MFP
+- LaserJet M1522nf MFP
+- LaserJet M1536dnf MFP
+- LaserJet M2727 MFP
+- LaserJet M3027 MFP
+- LaserJet M3035 MFP
+- LaserJet M4345 MFP
+- LaserJet M4349 MFP
+- LaserJet M4555 MFP
+- LaserJet M5025 MFP
+- LaserJet M5035 MFP
+- LaserJet M5039 MFP
+- LaserJet M9040 M9050 MFP
+- LaserJet M9040 MFP
+- LaserJet M9050 MFP
+- LaserJet M9059 MFP
+- LaserJet Managed MFP E826-50-60-70
+- LaserJet Managed MFP E82650-60-70
+- LaserJet MFP 5601
+- LaserJet MFP 5602
+- LaserJet MFP 6600
+- LaserJet MFP 8601
+- LaserJet MFP E730
+- LaserJet MFP E731-30-35-40
+- LaserJet MFP E42540
+- LaserJet MFP E72425
+- LaserJet MFP E72430
+- LaserJet MFP E72525-30-35
+- LaserJet MFP E73025
+- LaserJet MFP E73030
+- LaserJet MFP E73130-35-40
+- LaserJet MFP E77822-25-30
+- LaserJet MFP E82540-50-60
+- LaserJet MFP E87640-50-60
+- LaserJet MFP M28-M31
+- LaserJet MFP M129-M134
+- LaserJet MFP M139-M142
+- LaserJet MFP M232-M237
+- LaserJet MFP M430
+- LaserJet MFP M431
+- LaserJet MFP M527
+- LaserJet MFP M630
+- LaserJet MFP M631 M632 M633
+- LaserJet MFP M634 M635 M636
+- LaserJet MFP M725
+- LaserJet MFP X529
+- LaserJet MFP X627
+- LaserJet MFP X728
+- LaserJet P2015
+- LaserJet P2015d
+- LaserJet P2015dn
+- LaserJet P2015n
+- LaserJet P2015x
+- LaserJet P2055
+- LaserJet P3004
+- LaserJet P3005
+- LaserJet P3010
+- LaserJet P4010
+- LaserJet P4014n
+- LaserJet P4015dn
+- LaserJet P4015n
+- LaserJet P4015tn
+- LaserJet P4015x
+- LaserJet P4515n
+- LaserJet P4515tn
+- LaserJet P4515x
+- LaserJet P4515xm
+- LaserJet Pro 3001-3008
+- LaserJet Pro 4001
+- LaserJet Pro 4002
+- LaserJet Pro 4003
+- LaserJet Pro 4004
+- LaserJet Pro 4006
+- LaserJet Pro 4007
+- LaserJet Pro 4008
+- LaserJet Pro M118-M119
+- LaserJet Pro M148-M149
+- LaserJet Pro M148f-M149f
+- LaserJet Pro M201-M202
+- LaserJet Pro M203-M206
+- LaserJet Pro M304-M305
+- LaserJet Pro M402-M403
+- LaserJet Pro M402-M403n
+- LaserJet Pro M404-M405
+- LaserJet Pro M428-M429
+- LaserJet Pro M428f-M429f
+- LaserJet Pro M501
+- LaserJet Pro M701
+- LaserJet Pro M706
+- LaserJet Pro MFP 3101-3108
+- LaserJet Pro MFP 4101
+- LaserJet Pro MFP 4102
+- LaserJet Pro MFP 4103
+- LaserJet Pro MFP 4104
+- LaserJet Pro MFP 4112
+- LaserJet Pro MFP 4113
+- LaserJet Pro MFP 4114
+- LaserJet Pro MFP M25a
+- LaserJet Pro MFP M25nw
+- LaserJet Pro MFP M26a
+- LaserJet Pro MFP M26nw
+- LaserJet Pro MFP M27c
+- LaserJet Pro MFP M27cnw
+- LaserJet Pro MFP M125a
+- LaserJet Pro MFP M125nr
+- LaserJet Pro MFP M125nw
+- LaserJet Pro MFP M125r
+- LaserJet Pro MFP M125rnw
+- LaserJet Pro MFP M125s
+- LaserJet Pro MFP M126 Plus
+- LaserJet Pro MFP M126a
+- LaserJet Pro MFP M126nw
+- LaserJet Pro MFP M127fn
+- LaserJet Pro MFP M127fp
+- LaserJet Pro MFP M127fs
+- LaserJet Pro MFP M128fn
+- LaserJet Pro MFP M128fp
+- LaserJet Pro MFP M128fw
+- LaserJet Pro MFP M225-M226
+- LaserJet Pro MFP M227-M231
+- LaserJet Pro MFP M329
+- LaserJet Pro MFP M426-M427
+- LaserJet Pro MFP M435
+- LaserJet Pro MFP M521
+- LaserJet Pro P1100 Plus
+- LaserJet Tank 150x
+- LaserJet Tank 250x
+- LaserJet Tank 1020
+- LaserJet Tank MFP 160x
+- LaserJet Tank MFP 260x
+- LaserJet Tank MFP 1005
+- LaserJet X503
+- LaserJet X602
+- LaserJet X603
+
+#### Business Inkjet
+
+- Business Inkjet 1000
+- Business Inkjet 1100
+- Business Inkjet 1200
+- Business Inkjet 2200
+- Business Inkjet 2230
+- Business Inkjet 2250
+- Business Inkjet 2280
+- Business Inkjet 2300
+- Business Inkjet 2600
+- Business Inkjet 2800
+- Business Inkjet 3000
+
+#### DesignJet
+
+- DesignJet 4000ps
+- DesignJet 4020ps
+- DesignJet 4500mfp
+- DesignJet 4500ps
+- DesignJet 4520mfp
+- DesignJet 4520ps
+- DesignJet D5800ps
+- DesignJet T770
+- DesignJet T770ps 24in
+- DesignJet T790ps 24in
+- DesignJet T790ps 44in
+- DesignJet T795ps 44in
+- DesignJet T920
+- DesignJet T930
+- DesignJet T1100ps 24in
+- DesignJet T1100ps 44in
+- DesignJet T1120ps 24in
+- DesignJet T1120ps 44in
+- DesignJet T1200
+- DesignJet T1300
+- DesignJet T1500
+- DesignJet T1530ps
+- DesignJet T1600
+- DesignJet T1600dr
+- DesignJet T1700
+- DesignJet T1700dr
+- DesignJet T1708
+- DesignJet T1708dr
+- DesignJet T2300
+- DesignJet T2500
+- DesignJet T2530ps
+- DesignJet T2600
+- DesignJet T2600dr
+- DesignJet T3500ps
+- DesignJet T7100ps
+- DesignJet T7100ps Monochrome
+- DesignJet T7200ps
+- DesignJet XL 3600
+- DesignJet XL 3800 MFP
+- DesignJet Z6 24in
+- DesignJet Z6 44in
+- DesignJet Z6 Pro 64in
+- DesignJet Z6dr 44in
+- DesignJet Z9 24in
+- DesignJet Z9 44in
+- DesignJet Z9 Pro 64in
+- DesignJet Z9dr 44in
+- DesignJet Z2600
+- DesignJet Z5200
+- DesignJet Z5400
+- DesignJet Z5600
+- DesignJet Z6100ps 42in Photo
+- DesignJet Z6100ps 60in Photo
+- DesignJet Z6200ps 42in Photo
+- DesignJet Z6200ps 60in Photo
+- DesignJet Z6600ps
+- DesignJet Z6610ps 60in
+- DesignJet Z6800ps Photo
+- DesignJet Z6810ps 42in
+- DesignJet Z6810ps 60in
+
+#### DeskJet
+
+- DeskJet 350
+- DeskJet 400
+- DeskJet 400l
+- DeskJet 450
+- DeskJet 460
+- DeskJet 500
+- DeskJet 500c
+- DeskJet 505j
+- DeskJet 510
+- DeskJet 520
+- DeskJet 540
+- DeskJet 550c
+- DeskJet 600
+- DeskJet 610c
+- DeskJet 610cl
+- DeskJet 612c
+- DeskJet 630c
+- DeskJet 632c
+- DeskJet 640c
+- DeskJet 648c
+- DeskJet 656c
+- DeskJet 660
+- DeskJet 670
+- DeskJet 670c
+- DeskJet 670tv
+- DeskJet 672c
+- DeskJet 680
+- DeskJet 682
+- DeskJet 690c
+- DeskJet 692
+- DeskJet 693
+- DeskJet 694
+- DeskJet 695
+- DeskJet 697
+- DeskJet 810c
+- DeskJet 812c
+- DeskJet 815c
+- DeskJet 816c
+- DeskJet 825c
+- DeskJet 830c
+- DeskJet 832c
+- DeskJet 840c
+- DeskJet 841c
+- DeskJet 842c
+- DeskJet 843c
+- DeskJet 845c
+- DeskJet 850c
+- DeskJet 855c
+- DeskJet 870c
+- DeskJet 880c
+- DeskJet 882c
+- DeskJet 890c
+- DeskJet 895c
+- DeskJet 916c
+- DeskJet 920c
+- DeskJet 930c
+- DeskJet 932c
+- DeskJet 933c
+- DeskJet 934c
+- DeskJet 935c
+- DeskJet 940c
+- DeskJet 948c
+- DeskJet 950c
+- DeskJet 952c
+- DeskJet 955c
+- DeskJet 957c
+- DeskJet 959c
+- DeskJet 960c
+- DeskJet 970c
+- DeskJet 975c
+- DeskJet 980c
+- DeskJet 990c
+- DeskJet 995c
+- DeskJet 1000 J110
+- DeskJet 1010
+- DeskJet 1050 J410
+- DeskJet 1100
+- DeskJet 1110
+- DeskJet 1120
+- DeskJet 1125
+- DeskJet 1200
+- DeskJet 1200c
+- DeskJet 1220c
+- DeskJet 1280
+- DeskJet 1510
+- DeskJet 1600c
+- DeskJet 1600cm
+- DeskJet 1600cn
+- DeskJet 2000 J210
+- DeskJet 2020
+- DeskJet 2050 J510
+- DeskJet 2130
+- DeskJet 2200
+- DeskJet 2300
+- DeskJet 2510
+- DeskJet 2520
+- DeskJet 2540
+- DeskJet 2600
+- DeskJet 2640
+- DeskJet 2700
+- DeskJet 3000 J310
+- DeskJet 3050 J610
+- DeskJet 3050a J611
+- DeskJet 3070 B611
+- DeskJet 3320
+- DeskJet 3325
+- DeskJet 3420
+- DeskJet 3425
+- DeskJet 3450
+- DeskJet 3500
+- DeskJet 3510
+- DeskJet 3520
+- DeskJet 3540
+- DeskJet 3550
+- DeskJet 3600
+- DeskJet 3630
+- DeskJet 3650
+- DeskJet 3700
+- DeskJet 3740
+- DeskJet 3810
+- DeskJet 3816
+- DeskJet 3819
+- DeskJet 3820
+- DeskJet 3822
+- DeskJet 3830
+- DeskJet 3840
+- DeskJet 3870
+- DeskJet 3900
+- DeskJet 3910
+- DeskJet 3920
+- DeskJet 3940
+- DeskJet 4100
+- DeskJet 4510
+- DeskJet 4530
+- DeskJet 4610
+- DeskJet 4620
+- DeskJet 4640
+- DeskJet 4670
+- DeskJet 4720
+- DeskJet 4800
+- DeskJet 5000
+- DeskJet 5100
+- DeskJet 5200
+- DeskJet 5400
+- DeskJet 5520
+- DeskJet 5550
+- DeskJet 5551
+- DeskJet 5552
+- DeskJet 5570
+- DeskJet 5600
+- DeskJet 5640
+- DeskJet 5650
+- DeskJet 5652
+- DeskJet 5700
+- DeskJet 5730
+- DeskJet 5800
+- DeskJet 5810
+- DeskJet 5820
+- DeskJet 5850
+- DeskJet 5900
+- DeskJet 6120
+- DeskJet 6122
+- DeskJet 6127
+- DeskJet 6500
+- DeskJet 6520
+- DeskJet 6600
+- DeskJet 6800
+- DeskJet 6940
+- DeskJet 6980
+- DeskJet 9300
+- DeskJet 9600
+- DeskJet 9800
+- DeskJet D730
+- DeskJet D1300
+- DeskJet D1400
+- DeskJet D1500
+- DeskJet D1600
+- DeskJet D2300
+- DeskJet D2400
+- DeskJet D2500
+- DeskJet D2600
+- DeskJet D4100
+- DeskJet D4200
+- DeskJet D4300
+- DeskJet D5500
+- DeskJet F300
+- DeskJet F735
+- DeskJet F2100
+- DeskJet F2200
+- DeskJet F2400
+- DeskJet F4100
+- DeskJet F4200
+- DeskJet F4400
+- DeskJet F4500
+- DeskJet Ink Adv 2010 K010
+- DeskJet Ink Adv 2060 K110
+- DeskJet Ink Advant K109a-z
+- DeskJet Ink Advant K209a-z
+- DeskJet Plus 4100
+- DeskJet Plus 6000
+- DeskJet Plus 6400
+- DeskJet Plus Ink Advantage 6100
+- DeskJet Plus Ink Advantage 6500
+
+#### Envy
+
+- Envy 100 D410
+- Envy 110
+- Envy 120
+- Envy 4500
+- Envy 4510
+- Envy 4520
+- Envy 5000
+- Envy 5530
+- Envy 5540
+- Envy 5640
+- Envy 5660
+- Envy 6000
+- Envy 6100
+- Envy 6100e
+- Envy 6400
+- Envy 6500
+- Envy 6500e
+- Envy 7640
+- Envy 8000
+- Envy Inspire 7200
+- Envy Inspire 7900
+- Envy Photo 6200
+- Envy Photo 7100
+- Envy Photo 7200
+- Envy Photo 7800
+- Envy Photo 7900
+- Envy Pro 6400
+
+#### OfficeJet
+
+- OfficeJet
+- OfficeJet 100 Mobile L411
+- OfficeJet 150 Mobile L511
+- OfficeJet 200 Mobile
+- OfficeJet 250 Mobile
+- OfficeJet 2620
+- OfficeJet 3830
+- OfficeJet 4000 K210
+- OfficeJet 4100
+- OfficeJet 4105
+- OfficeJet 4115
+- OfficeJet 4200
+- OfficeJet 4255
+- OfficeJet 4300
+- OfficeJet 4400 K410
+- OfficeJet 4500 G510a-f
+- OfficeJet 4500 G510g-m
+- OfficeJet 4500 G510n-z
+- OfficeJet 4500 K710
+- OfficeJet 4610
+- OfficeJet 4620
+- OfficeJet 4630
+- OfficeJet 4650
+- OfficeJet 5100
+- OfficeJet 5200
+- OfficeJet 5500
+- OfficeJet 5600
+- OfficeJet 5740
+- OfficeJet 6000 E609a
+- OfficeJet 6000 E609n
+- OfficeJet 6100
+- OfficeJet 6150
+- OfficeJet 6200
+- OfficeJet 6300
+- OfficeJet 6500 E709a
+- OfficeJet 6500 E709n
+- OfficeJet 6500 E710a-f
+- OfficeJet 6500 E710n-z
+- OfficeJet 6600
+- OfficeJet 6700
+- OfficeJet 6800
+- OfficeJet 6950
+- OfficeJet 6960
+- OfficeJet 7000 E809a
+- OfficeJet 7100
+- OfficeJet 7110
+- OfficeJet 7200
+- OfficeJet 7300
+- OfficeJet 7400
+- OfficeJet 7500 E910
+- OfficeJet 7510
+- OfficeJet 7610
+- OfficeJet 8010
+- OfficeJet 8020
+- OfficeJet 8040
+- OfficeJet 8120
+- OfficeJet 8120e
+- OfficeJet 8130
+- OfficeJet 8130e
+- OfficeJet 8700
+- OfficeJet 9010
+- OfficeJet 9100
+- OfficeJet 9120
+- OfficeJet 9120e
+- OfficeJet Color MFP X585
+- OfficeJet Color X555
+- OfficeJet D
+- OfficeJet G55
+- OfficeJet G55xi
+- OfficeJet G85
+- OfficeJet G85xi
+- OfficeJet G95
+- OfficeJet H470
+- OfficeJet J3500
+- OfficeJet J3600
+- OfficeJet J4500
+- OfficeJet J4660
+- OfficeJet J4680
+- OfficeJet J5500
+- OfficeJet J5700
+- OfficeJet J6400
+- OfficeJet K60
+- OfficeJet K60xi
+- OfficeJet K80
+- OfficeJet K80xi
+- OfficeJet K7100
+- OfficeJet Lx
+- OfficeJet Pro 251dw
+- OfficeJet Pro 276dw MFP
+- OfficeJet Pro 1150c
+- OfficeJet Pro 1170c
+- OfficeJet Pro 3610
+- OfficeJet Pro 3620
+- OfficeJet Pro 6230
+- OfficeJet Pro 6830
+- OfficeJet Pro 6960
+- OfficeJet Pro 6970
+- OfficeJet Pro 7720
+- OfficeJet Pro 7730
+- OfficeJet Pro 7740
+- OfficeJet Pro 8000 A809
+- OfficeJet Pro 8000 Enterprise A811a
+- OfficeJet Pro 8020
+- OfficeJet Pro 8030
+- OfficeJet Pro 8100
+- OfficeJet Pro 8120
+- OfficeJet Pro 8120e
+- OfficeJet Pro 8130
+- OfficeJet Pro 8130e
+- OfficeJet Pro 8210
+- OfficeJet Pro 8500 A909a
+- OfficeJet Pro 8500 A909g
+- OfficeJet Pro 8500 A909n
+- OfficeJet Pro 8500 A910
+- OfficeJet Pro 8600
+- OfficeJet Pro 8610
+- OfficeJet Pro 8620
+- OfficeJet Pro 8630
+- OfficeJet Pro 8640
+- OfficeJet Pro 8660
+- OfficeJet Pro 8710
+- OfficeJet Pro 8720
+- OfficeJet Pro 8730
+- OfficeJet Pro 8732M
+- OfficeJet Pro 8740
+- OfficeJet Pro 9010
+- OfficeJet Pro 9020
+- OfficeJet Pro 9110
+- OfficeJet Pro 9110b
+- OfficeJet Pro 9110e
+- OfficeJet Pro 9120
+- OfficeJet Pro 9120b
+- OfficeJet Pro 9120e
+- OfficeJet Pro 9130
+- OfficeJet Pro 9130b
+- OfficeJet Pro 9130e
+- OfficeJet Pro 9720
+- OfficeJet Pro 9720e
+- OfficeJet Pro 9730
+- OfficeJet Pro 9730e
+- OfficeJet Pro K550
+- OfficeJet Pro K850
+- OfficeJet Pro K5300
+- OfficeJet Pro K5400
+- OfficeJet Pro K8600
+- OfficeJet Pro L7300
+- OfficeJet Pro L7400
+- OfficeJet Pro L7500
+- OfficeJet Pro L7600
+- OfficeJet Pro L7700
+- OfficeJet Pro X451-X551
+- OfficeJet Pro X476-X576 MFP
+- OfficeJet R40
+- OfficeJet R40xi
+- OfficeJet R45
+- OfficeJet R60
+- OfficeJet R65
+- OfficeJet R80
+- OfficeJet R80xi
+- OfficeJet Series 300
+- OfficeJet Series 310
+- OfficeJet Series 320
+- OfficeJet Series 330
+- OfficeJet Series 350
+- OfficeJet Series 520
+- OfficeJet Series 570
+- OfficeJet Series 580
+- OfficeJet Series 590
+- OfficeJet Series 600
+- OfficeJet Series 610
+- OfficeJet Series 630
+- OfficeJet Series 700
+- OfficeJet Series 710
+- OfficeJet Series 720
+- OfficeJet Series 725
+- OfficeJet T
+- OfficeJet V30
+- OfficeJet V40
+- OfficeJet V40xi
+- OfficeJet V45
+
+#### PageWide
+
+- PageWide Color 556
+- PageWide Color 755
+- PageWide Color 765
+- PageWide Color E55650
+- PageWide Color E75160
+- PageWide Color E77650-E77660
+- PageWide Color Flow MFP 586
+- PageWide Color MFP 586
+- PageWide Color MFP 774 779
+- PageWide Color MFP 780-785
+- PageWide Color MFP E58650
+- PageWide Color P75250
+- PageWide MFP P57750
+- PageWide MFP P77740-60zs
+- PageWide P55250
+- PageWide P75050-60
+- PageWide P77440 P77940-60
+- PageWide Pro 352
+- PageWide Pro 377 MFP
+- PageWide Pro 452
+- PageWide Pro 477 MFP
+- PageWide Pro 552
+- PageWide Pro 577 MFP
+- PageWide Pro 750
+- PageWide Pro MFP 772-777
+- PageWide XL 3900PS MFP
+- PageWide XL 3920 PS MFP
+- PageWide XL 4000PS
+- PageWide XL 4000PS MFP
+- PageWide XL 4100PS
+- PageWide XL 4100PS MFP
+- PageWide XL 4200 PS
+- PageWide XL 4200 PS MFP
+- PageWide XL 4500PS
+- PageWide XL 4500PS MFP
+- PageWide XL 4600PS
+- PageWide XL 4600PS MFP
+- PageWide XL 4700 PS
+- PageWide XL 4700 PS MFP
+- PageWide XL 5000PS
+- PageWide XL 5000PS Blueprinter
+- PageWide XL 5000PS MFP
+- PageWide XL 5100PS
+- PageWide XL 5100PS MFP
+- PageWide XL 5100PS MFP Blueprinter
+- PageWide XL 5200 PS
+- PageWide XL 5200 PS MFP
+- PageWide XL 6000PS
+- PageWide XL 6000PS MFP
+- PageWide XL 8000PS
+- PageWide XL 8000PS Blueprinter
+- PageWide XL 8200 PS
+- PageWide XL Pro 5200 PS MFP
+- PageWide XL Pro 8200 PS MFP
+
+#### PhotoSmart
+
+- PhotoSmart 100
+- PhotoSmart 130
+- PhotoSmart 140
+- PhotoSmart 230
+- PhotoSmart 240
+- PhotoSmart 320
+- PhotoSmart 330
+- PhotoSmart 370
+- PhotoSmart 380
+- PhotoSmart 420
+- PhotoSmart 470
+- PhotoSmart 1115
+- PhotoSmart 1215
+- PhotoSmart 1218
+- PhotoSmart 1315
+- PhotoSmart 2570
+- PhotoSmart 2600
+- PhotoSmart 2700
+- PhotoSmart 3100
+- PhotoSmart 3200
+- PhotoSmart 3300
+- PhotoSmart 5510
+- PhotoSmart 5510d
+- PhotoSmart 5520
+- PhotoSmart 6510
+- PhotoSmart 6520
+- PhotoSmart 7200
+- PhotoSmart 7345
+- PhotoSmart 7400
+- PhotoSmart 7510
+- PhotoSmart 7520
+- PhotoSmart 7550
+- PhotoSmart 7600
+- PhotoSmart 7700
+- PhotoSmart 7800
+- PhotoSmart 7900
+- PhotoSmart 8000
+- PhotoSmart 8100
+- PhotoSmart 8200
+- PhotoSmart 8400
+- PhotoSmart 8700
+- PhotoSmart A310
+- PhotoSmart A320
+- PhotoSmart A430
+- PhotoSmart A440
+- PhotoSmart A510
+- PhotoSmart A520
+- PhotoSmart A530
+- PhotoSmart A610
+- PhotoSmart A620
+- PhotoSmart A630
+- PhotoSmart A640
+- PhotoSmart A710
+- PhotoSmart A820
+- PhotoSmart B010
+- PhotoSmart B109a
+- PhotoSmart B110
+- PhotoSmart B8500
+- PhotoSmart C309a
+- PhotoSmart C3100
+- PhotoSmart C4100
+- PhotoSmart C4200
+- PhotoSmart C4340
+- PhotoSmart C4380
+- PhotoSmart C4400
+- PhotoSmart C4500
+- PhotoSmart C4600
+- PhotoSmart C4700
+- PhotoSmart C5100
+- PhotoSmart C5200
+- PhotoSmart C5300
+- PhotoSmart C5500
+- PhotoSmart C6100
+- PhotoSmart C6200
+- PhotoSmart C6300
+- PhotoSmart C7100
+- PhotoSmart C7200
+- PhotoSmart C8100
+- PhotoSmart D110
+- PhotoSmart D5060
+- PhotoSmart D5100
+- PhotoSmart D5300
+- PhotoSmart D5400
+- PhotoSmart D6100
+- PhotoSmart D7100
+- PhotoSmart D7200
+- PhotoSmart D7300
+- PhotoSmart D7400
+- PhotoSmart D7500
+- PhotoSmart Estn C510
+- PhotoSmart Ink Adv K510
+- PhotoSmart P1000
+- PhotoSmart P1100
+- PhotoSmart Plus B209a-m
+- PhotoSmart Plus B210
+- PhotoSmart Prem C310
+- PhotoSmart Prem C410
+- PhotoSmart Prem-web C309n-s
+- PhotoSmart Premium C309g-m
+- PhotoSmart Pro B8300
+- PhotoSmart Pro B8800
+- PhotoSmart Wireless B109n-z
+
+#### PSC
+
+- PSC 500
+- PSC 720
+- PSC 750
+- PSC 750xi
+- PSC 760
+- PSC 780
+- PSC 780xi
+- PSC 900
+- PSC 920
+- PSC 950
+- PSC 950vr
+- PSC 950xi
+- PSC 1000
+- PSC 1100
+- PSC 1200
+- PSC 1300
+- PSC 1310
+- PSC 1358
+- PSC 1400
+- PSC 1500
+- PSC 1600
+- PSC 2100
+- PSC 2150
+- PSC 2170
+- PSC 2200
+- PSC 2210
+- PSC 2300
+- PSC 2350
+- PSC 2400
+- PSC 2500
+
+#### Smart Tank
+
+- Smart Tank 210-220
+- Smart Tank 350
+- Smart Tank 500
+- Smart Tank 510
+- Smart Tank 520 540
+- Smart Tank 530
+- Smart Tank 580-590
+- Smart Tank 610
+- Smart Tank 660-670
+- Smart Tank 710-720
+- Smart Tank 750
+- Smart Tank 790
+- Smart Tank 5100
+- Smart Tank 6000
+- Smart Tank 7000
+- Smart Tank 7300
+- Smart Tank 7600
+- Smart Tank Plus 550
+- Smart Tank Plus 570
+- Smart Tank Plus 650
+- Smart Tank Wireless 450
+
+#### Tango
+
+- Tango
+
+#### Others
+
+- 910
+- 915
+- 2000c
+- 2500c
+- Amp
+- CM8050 CM8060 Color MFP with Edgeline Technology
+- Color Inkjet Printer cp1700
+- Color MFP 8801
+- Color MFP E786-25-30-35
+- Color MFP E877-40-50-60-70
+- Color MFP E78625-30-35
+- Color MFP E87740-50-60-70
+- cp1160
+- DEX D50352
+- DEX MFP D53052
+- Ink Tank 110
+- Ink Tank 310
+- Ink Tank Wireless 410
+- Laser Ns 1020
+- Laser Ns MFP 1005
+- LJ 300-400 color M351-M451
+- LJ 300-400 color MFP M375-M475
+- Mopier 240
+- Mopier 320
+- Neverstop Laser 100x
+- Neverstop Laser MFP 120x
+- Printer Scanner Copier 300
+
+### Lexmark
+
+- X215 MFP
+
+### Samsung
+
+- CLP-500
+- CLP-510
+- CLP-550
+- ML-1510
+- ML-1520
+- ML-1610
+- ML-1630
+- ML-1640
+- ML-1660
+- ML-1670
+- ML-1710
+- ML-1740
+- ML-1750
+- ML-1910
+- ML-1915
+- ML-2010
+- ML-2015
+- ML-2150
+- ML-2240
+- ML-2250
+- ML-2251
+- ML-2510
+- ML-2525
+- ML-2525W
+- ML-2550
+- ML-2571
+- ML-2580
+- ML-2580N
+- ML-3050
+- ML-3051
+- ML-3051ND
+- ML-3471ND
+- ML-3560
+- SCX-3200
+- SCX-4100
+- SCX-4200
+- SCX-4216F
+- SCX-4300
+- SCX-4500
+- SCX-4521F
+- SCX-4600
+- SCX-4623f
+- SCX-4623fw
+- SCX-5330N
+- SCX-5530FN
+- SF-565P
+
+### Toshiba
+
+- eSTUDIO180S
+
+### Xerox
+
+- Phaser 3115
+- Phaser 3116
+- Phaser 3117
+- Phaser 3120
+- Phaser 3121
+- Phaser 3122
+- Phaser 3124
+- Phaser 3130
+- Phaser 3140
+- Phaser 3150
+- Phaser 3155
+- Phaser 3160
+- Phaser 3420
+- Phaser 3425
+- Phaser 5500
+- Phaser 6100
+- WorkCentre 3119
+- WorkCentre PE16
+- WorkCentre PE114e
+
+## Not supported
+
+### HP: needs the proprietary HP plugin
+
+- Color LaserJet 1600
+- Color LaserJet 2600n
+- Color LaserJet 3500
+- Color LaserJet 3500n
+- Color LaserJet 3550
+- Color LaserJet 3550n
+- Color LaserJet 3600
+- Color LaserJet cp1215
+- Color LaserJet cp1217
+- Color LaserJet Pro MFP M176n
+- DeskJet 2800
+- DeskJet 2900
+- DeskJet 4200
+- DeskJet 4300
+- DeskJet 4900
+- LaserJet 1000
+- LaserJet 1005
+- LaserJet 1018
+- LaserJet 1020
+- LaserJet 1022
+- LaserJet 1022n
+- LaserJet 1022nw
+- LaserJet cp1025
+- LaserJet cp1025nw
+- LaserJet M1005
+- LaserJet M1120 MFP
+- LaserJet M1120n MFP
+- LaserJet M1319f MFP
+- LaserJet P1005
+- LaserJet P1006
+- LaserJet P1007
+- LaserJet P1008
+- LaserJet P1009
+- LaserJet P1505
+- LaserJet P1505n
+- LaserJet P2014
+- LaserJet P2014n
+- LaserJet P2035
+- LaserJet P2035n
+- LaserJet Pro MFP M127fw
+- LaserJet Professional M1132 MFP
+- LaserJet Professional M1136 MFP
+- LaserJet Professional M1137 MFP
+- LaserJet Professional M1138 MFP
+- LaserJet Professional M1139 MFP
+- LaserJet Professional M1212nf MFP
+- LaserJet Professional M1213nf MFP
+- LaserJet Professional M1214nfh MFP
+- LaserJet Professional M1216nfh MFP
+- LaserJet Professional M1217nfw MFP
+- LaserJet Professional M1218nfg MFP
+- LaserJet Professional M1218nfs MFP
+- LaserJet Professional M1219nf MFP
+- LaserJet Professional M1219nfg MFP
+- LaserJet Professional M1219nfs MFP
+- LaserJet Professional P1102
+- LaserJet Professional P1106
+- LaserJet Professional P1106w
+- LaserJet Professional P1107
+- LaserJet Professional P1107w
+- LaserJet Professional P1108
+- LaserJet Professional P1108w
+- LaserJet Professional P1109
+- LaserJet Professional P1109w
+- LaserJet Professional P1566
+- LaserJet Professional P1567
+- LaserJet Professional P1568
+- LaserJet Professional P1569
+- LaserJet Professional P1606dn
+- LaserJet Professional P1607dn
+- LaserJet Professional P1608dn
+- LaserJet Professional P1609dn
+- LaserJet Professional p 1102w
+
+### Samsung: needs JBIG compression, missing from the Alpine driver
+
+- CLP-200
+- CLP-300
+- CLP-310
+- CLP-310N
+- CLP-315
+- CLP-600
+- CLX-216X
+- CLX-2170
+- CLX-3160
+
+### Xerox: needs JBIG compression, missing from the Alpine driver
+
+- Phaser 6110
+

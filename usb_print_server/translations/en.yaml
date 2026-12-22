@@ -1,0 +1,24 @@
+configuration:
+  allowed_networks:
+    name: Allowed networks
+    description: Only these private networks may print (for example 192.168.1.0/24). Everything else is refused.
+  paper_size:
+    name: Paper size
+    description: Default paper size of the printers.
+  toner_save:
+    name: Toner save
+    description: Lighter prints by default, on printers whose driver allows it.
+  driver_overrides:
+    name: Forced drivers
+    description: Only if a printer is not recognised or prints badly. "printer" is part of its name in the log, "driver" is a driver name such as Samsung ML-1660 or Generic PCL XL.
+  forget_missing_printers:
+    name: Forget missing printers
+    description: At startup, removes the printers that are not plugged in and switched on.
+  raw_printing:
+    name: Accept raw data
+    description: Fallback only, to print from Windows with the manufacturer's driver. Leave it off otherwise.
+  verbose_log:
+    name: Verbose log
+    description: Turn on while troubleshooting. The log may then contain document names.
+network:
+  631/tcp: Printing (IPP). Keep it on 631.

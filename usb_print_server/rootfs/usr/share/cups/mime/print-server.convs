@@ -1,0 +1,10 @@
+# The only accepted conversions (no PostScript, text or TIFF).
+# source                    destination                     cost  filter
+application/pdf             application/vnd.cups-pdf        66    pdftopdf
+image/pwg-raster            application/pdf                 32    rastertopdf
+image/urf                   application/pdf                 32    rastertopdf
+image/jpeg                  application/vnd.cups-pdf        65    imagetopdf
+image/png                   application/vnd.cups-pdf        65    imagetopdf
+application/vnd.cups-pdf    application/vnd.cups-raster     99    gstoraster
+# Output for PostScript printers; PostScript is not accepted as input.
+application/vnd.cups-pdf    application/vnd.cups-postscript 100   pdftops

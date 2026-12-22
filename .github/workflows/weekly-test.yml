@@ -1,0 +1,30 @@
+name: Weekly update test
+
+on:
+  pull_request:
+    paths:
+      - .github/weekly/**
+      - .github/workflows/weekly*.yml
+      - docs/printer-list.py
+      - tests/weekly.sh
+      - usb_print_server/Dockerfile
+      - usb_print_server/drivers/build-catalog.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry-run:
+    name: Dry run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/weekly.sh

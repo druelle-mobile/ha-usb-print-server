@@ -1,0 +1,11 @@
+# Alpine packages (CUPS, drivers) are not covered by Dependabot: see workflows/weekly.yml.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /usb_print_server
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,88 @@
+LogLevel @LEVEL@
+AccessLogLevel actions
+MaxLogSize 0
+# Write the queue and jobs to disk at once, so they survive a crash.
+DirtyCleanInterval 0
+
+Listen /run/cups/cups.sock
+Port 631
+ServerAlias homeassistant
+ServerTokens Major
+HostNameLookups Off
+
+# No web interface, no network announcements.
+WebInterface No
+Browsing No
+DefaultShared Yes
+DefaultPaperSize @PAPER@
+DefaultAuthType Basic
+
+# Limits
+MaxClients 40
+MaxClientsPerHost 20
+LimitRequestBody 200m
+MaxJobs 20
+MaxCopies 99
+MaxSubscriptions 50
+MaxSubscriptionsPerJob 5
+MaxSubscriptionsPerPrinter 50
+MaxHoldTime 86400
+MaxJobTime 43200
+PreserveJobFiles No
+PreserveJobHistory 86400
+
+# Printer missing or unplugged: the job waits, the queue stays open.
+ErrorPolicy retry-job
+JobRetryInterval 30
+JobRetryLimit 10
+
+# CUPS always accepts its local socket, whatever these rules say.
+<Location />
+  Order allow,deny
+@NETWORKS@
+</Location>
+<Location /admin>
+  AuthType Basic
+  Require user @SYSTEM
+  Order allow,deny
+</Location>
+<Location /admin/conf>
+  AuthType Basic
+  Require user @SYSTEM
+  Order allow,deny
+</Location>
+<Location /admin/log>
+  AuthType Basic
+  Require user @SYSTEM
+  Order allow,deny
+</Location>
+
+# Allow list: anything not named here falls into "Limit All",
+# which is reserved for root over the local socket.
+<Policy default>
+  JobPrivateAccess default
+  JobPrivateValues default
+  SubscriptionPrivateAccess default
+  SubscriptionPrivateValues default
+
+  <Limit Print-Job Create-Job Validate-Job Get-Printer-Attributes Get-Printer-Supported-Values Get-Jobs Get-Job-Attributes CUPS-Get-Default CUPS-Get-Printers CUPS-Get-Classes>
+    Order deny,allow
+  </Limit>
+  <Limit Create-Printer-Subscriptions Create-Job-Subscriptions Get-Subscriptions Get-Subscription-Attributes>
+    Order deny,allow
+  </Limit>
+  <Limit Send-Document Close-Job Cancel-Job Cancel-My-Jobs Hold-Job Release-Job Restart-Job Renew-Subscription Cancel-Subscription Get-Notifications>
+    Require user @OWNER
+    Order deny,allow
+  </Limit>
+  <Limit CUPS-Add-Modify-Printer Set-Printer-Attributes Pause-Printer Cancel-Jobs CUPS-Get-Document>
+    AuthType Basic
+    Require user @SYSTEM
+    Order allow,deny
+  </Limit>
+  <Limit All>
+    AuthType Basic
+    Require user @SYSTEM
+    Order allow,deny
+  </Limit>
+</Policy>

@@ -1,0 +1,24 @@
+configuration:
+  allowed_networks:
+    name: Réseaux autorisés
+    description: Seuls ces réseaux privés peuvent imprimer (exemple 192.168.1.0/24). Tout le reste est refusé.
+  paper_size:
+    name: Format de papier
+    description: Format par défaut des imprimantes.
+  toner_save:
+    name: Économie de toner
+    description: Impression plus claire par défaut, sur les imprimantes dont le pilote le permet.
+  driver_overrides:
+    name: Pilotes imposés
+    description: Seulement si une imprimante n'est pas reconnue ou imprime mal. « printer » est une partie de son nom dans le journal, « driver » un nom de pilote comme Samsung ML-1660 ou Generic PCL XL.
+  forget_missing_printers:
+    name: Oublier les imprimantes absentes
+    description: Au démarrage, retire les imprimantes qui ne sont pas branchées et allumées.
+  raw_printing:
+    name: Accepter les données brutes
+    description: Solution de secours seulement, pour imprimer depuis Windows avec le pilote du fabricant. À laisser désactivé sinon.
+  verbose_log:
+    name: Journal détaillé
+    description: À activer le temps d'un dépannage. Le journal peut alors contenir le nom des documents.
+network:
+  631/tcp: Impression (IPP). À garder sur 631.

@@ -1,0 +1,324 @@
+#!/bin/sh
+# Starts CUPS, then keeps one print queue per USB printer that was ever plugged in.
+set -u
+umask 022
+unset SUPERVISOR_TOKEN HASSIO_TOKEN SUPERVISOR_SOCKET
+export LC_ALL=C CUPS_SERVER=/run/cups/cups.sock
+
+OPTIONS=${OPTIONS:-/data/options.json}
+SHARE=${SHARE:-/usr/share/print-server}
+CONF=${CONF:-/etc/cups}
+SYSUSB=${SYSUSB:-/sys/bus/usb/devices}
+# Printers seen so far: queue, USB address, device ID (tab separated).
+KNOWN=${KNOWN:-/data/printers.tsv}
+RUN=${RUN:-/run/print-server}
+BACKEND=${BACKEND:-/usr/lib/cups/backend/usb}
+TAB=$(printf '\t')
+
+log() { printf '[%s] %s\n' "$(date '+%F %H:%M:%S')" "$*"; }
+
+option() { jq -r --arg key "$1" '.[$key] // false' "$OPTIONS" 2>/dev/null || echo false; }
+
+# --- Configuration ----------------------------------------------------------------
+
+# True if $1 is a private IPv4 network (a.b.c.d/mask) no wider than its range.
+is_private_network() {
+    address=${1%/*}
+    mask=${1#*/}
+    case "$mask" in '' | *[!0-9]*) return 1 ;; esac
+    case "$address" in '' | *[!0-9.]*) return 1 ;; esac
+    old_ifs=$IFS
+    IFS=.
+    # shellcheck disable=SC2086
+    set -- $address
+    IFS=$old_ifs
+    [ $# -eq 4 ] && [ "$mask" -le 32 ] || return 1
+    for byte in "$@"; do
+        [ -n "$byte" ] && [ "$byte" -le 255 ] || return 1
+    done
+    case "$1" in
+        10) [ "$mask" -ge 8 ] ;;
+        172) [ "$2" -ge 16 ] && [ "$2" -le 31 ] && [ "$mask" -ge 12 ] ;;
+        192) [ "$2" -eq 168 ] && [ "$mask" -ge 16 ] ;;
+        *) return 1 ;;
+    esac
+}
+
+write_config() {
+    level=warn
+    [ "$(option verbose_log)" = true ] && level=debug
+    paper=$(option paper_size)
+    [ "$paper" = Letter ] || paper=A4
+
+    allowed=''
+    for network in $(jq -r '.allowed_networks[]?' "$OPTIONS" 2>/dev/null); do
+        if is_private_network "$network"; then
+            allowed="$allowed  Allow from $network
+"
+            log "Allowed network: $network"
+        else
+            log "Network ignored (not private or not valid): $network"
+        fi
+    done
+    [ -n "$allowed" ] || log "Warning: no allowed network, nobody will be able to print."
+
+    while IFS= read -r line; do
+        case "$line" in
+            @NETWORKS@) printf '%s' "$allowed" ;;
+            *@LEVEL@*) printf 'LogLevel %s\n' "$level" ;;
+            *@PAPER@*) printf 'DefaultPaperSize %s\n' "$paper" ;;
+            *) printf '%s\n' "$line" ;;
+        esac
+    done < "$SHARE/cupsd.conf.template" > "$CONF/cupsd.conf"
+
+    rm -f "$CONF/raw.types" "$CONF/raw.convs"
+    if [ "$(option raw_printing)" = true ]; then
+        # PJL header sent by many vendor drivers, takes priority over text detection.
+        echo 'application/vnd.cups-raw contains(0,1024,<1B>%-12345X) priority(150)' > "$CONF/raw.types"
+        echo 'application/octet-stream application/vnd.cups-raw 0 -' > "$CONF/raw.convs"
+        log "Raw data accepted (raw_printing option)."
+    fi
+
+    jq -r '.driver_overrides[]? | [.printer, .driver] | @tsv' "$OPTIONS" 2>/dev/null > "$RUN/overrides"
+}
+
+# --- USB printers -------------------------------------------------------------------
+
+# One line per USB printer interface. Changes when a printer is plugged or unplugged.
+usb_signature() {
+    for class in "$SYSUSB"/*/bInterfaceClass; do
+        [ "$(cat "$class" 2>/dev/null)" = 07 ] || continue
+        interface=${class%/bInterfaceClass}
+        echo "${interface##*/} $(cat "${interface%:*}/devnum" 2>/dev/null)"
+    done
+}
+
+# Asks the USB printers who they are: address, device ID, make and model in $RUN/found.
+# Safe while printing: a busy printer just does not answer.
+query_printers() {
+    "$BACKEND" 2>/dev/null | awk '
+        /^direct usb:\/\// {
+            uri = $2
+            split($0, part, "\"")
+            gsub(/[[:cntrl:]]/, " ", part[2])
+            gsub(/[[:cntrl:]]/, " ", part[6])
+            # "read" would skip an empty field.
+            print uri "\t" (part[6] == "" ? "-" : part[6]) "\t" (part[2] == "" ? "Printer" : part[2])
+        }' > "$RUN/found"
+}
+
+# Prints a free queue name for a make and model, e.g. "Samsung-ML-1670".
+queue_name() {
+    base=$(printf '%s' "$1" | sed 's/ [Ss][Ee][Rr][Ii][Ee][Ss]$//; s/[^A-Za-z0-9]\{1,\}/-/g; s/^-//' \
+        | cut -c 1-60 | sed 's/-$//')
+    [ -n "$base" ] || base=Printer
+    name=$base
+    n=2
+    while cut -f 1 "$KNOWN" | grep -qxF "$name"; do
+        name=$base-$n
+        n=$((n + 1))
+    done
+    echo "$name"
+}
+
+# Reads $RUN/found: remembers new printers and logs what appeared or went away.
+update_printers() {
+    : > "$RUN/present.new"
+    while IFS=$TAB read -r uri id name; do
+        queue=$(awk -F '\t' -v uri="$uri" '$2 == uri { print $1; exit }' "$KNOWN")
+        if [ -z "$queue" ]; then
+            queue=$(queue_name "$name")
+            printf '%s\t%s\t%s\n' "$queue" "$uri" "$id" >> "$KNOWN"
+        fi
+        echo "$queue" >> "$RUN/present.new"
+        grep -qxF "$queue" "$RUN/present" || log "Printer connected: $name ($queue)."
+    done < "$RUN/found"
+    while read -r queue; do
+        grep -qxF "$queue" "$RUN/present.new" && continue
+        if [ "$1" != none ] && [ -n "$(lpstat -o "$queue" 2>/dev/null)" ]; then
+            echo "$queue" >> "$RUN/present.new"   # busy printing, so it did not answer
+        else
+            log "Printer disconnected: $queue. Its jobs will wait."
+        fi
+    done < "$RUN/present"
+    mv "$RUN/present.new" "$RUN/present"
+}
+
+# --- Queues ---------------------------------------------------------------------------
+
+# Prints the find-driver line for a queue, following driver_overrides.
+choose_driver() {
+    while IFS=$TAB read -r printer driver; do
+        [ -n "$printer" ] || continue
+        if printf '%s\n' "$1" | tr 'A-Z -' 'a-z__' \
+            | grep -qF "$(printf '%s' "$printer" | tr 'A-Z -' 'a-z__')"; then
+            /usr/local/bin/find-driver --name "$driver"
+            return
+        fi
+    done < "$RUN/overrides"
+    /usr/local/bin/find-driver "$2" "$(printf '%s' "$1" | tr - ' ')"
+}
+
+# Creates one queue. Returns 1 only if it is worth trying again.
+create_queue() {
+    queue=$1
+    uri=$2
+    id=$3
+    choose_driver "$queue" "$id" > "$RUN/driver"
+    IFS=$TAB read -r status driver file toner < "$RUN/driver"
+    case "$status" in
+        ok) ;;
+        generic) log "$queue: unknown model, trying the \"$driver\" driver. Its device ID: $id" ;;
+        unsupported)
+            log "$queue: not supported, $file."
+            return 0 ;;
+        *)
+            log "$queue: no driver found. Its device ID: $id"
+            [ "$driver" = - ] || log "$queue: similar drivers for driver_overrides: $driver."
+            return 0 ;;
+    esac
+
+    set -- -o "PageSize=$paper"
+    [ "$(option toner_save)" = true ] && [ "$toner" != - ] && set -- "$@" -o "$toner"
+    mkdir -p "$RUN/ppd"
+    ppd=$RUN/ppd/$queue.ppd
+    # lpadmin warns that PPDs are deprecated: harmless with CUPS 2.4.
+    if gzip -dc "$SHARE/drivers/ppd/$file" > "$ppd" \
+        && output=$(lpadmin -p "$queue" -D "$driver" -L 'Home Assistant' -v "$uri" -P "$ppd" \
+            "$@" -o printer-is-shared=true -E 2>&1); then
+        log "Queue $queue ready, driver \"$driver\". Address: http://<Home Assistant IP>:631/printers/$queue"
+        /usr/local/bin/self-test "$queue" "$ppd" &
+        return 0
+    fi
+    log "Could not create the queue $queue, retrying soon: ${output:-driver file unreadable}"
+    return 1
+}
+
+# Creates the queues of known printers that were not handled yet.
+create_queues() {
+    while IFS=$TAB read -r queue uri id; do
+        grep -qxF "$queue" "$RUN/handled" && continue
+        create_queue "$queue" "$uri" "$id" < /dev/null && echo "$queue" >> "$RUN/handled"
+    done < "$KNOWN"
+}
+
+# Starts again queues that CUPS stopped after an error, once the printer is there.
+resume_queues() {
+    while read -r queue; do
+        if lpstat -p "$queue" 2>/dev/null | grep -q disabled; then
+            cupsenable "$queue" && log "Queue $queue resumed."
+        fi
+    done < "$RUN/present"
+}
+
+# Looks for printers when something changed on the USB ports.
+check_usb() {
+    signature=$(usb_signature)
+    if [ "$signature" != "$last_signature" ]; then
+        last_signature=$signature
+        retries=6   # a printer may need a moment after being switched on
+    fi
+    [ "$retries" -gt 0 ] || return 0
+    if [ -z "$signature" ]; then
+        : > "$RUN/found"
+        retries=0
+        update_printers none
+        return 0
+    fi
+    query_printers
+    update_printers some
+    expected=$(echo "$signature" | cut -d : -f 1 | sort -u | wc -l)
+    if [ "$(wc -l < "$RUN/found")" -ge "$expected" ]; then
+        retries=0
+    else
+        retries=$((retries - 1))
+        [ "$retries" -gt 0 ] || log "A USB printer does not say what it is. Unplug it and plug it back in."
+    fi
+}
+
+# --- Main loop --------------------------------------------------------------------------
+
+start_cupsd() {
+    rm -f /run/cups/cups.sock
+    /usr/sbin/cupsd -f &
+    pid=$!
+    n=0
+    while [ $n -lt 30 ]; do
+        lpstat -r 2>/dev/null | grep -q 'is running' && return 0
+        kill -0 "$pid" 2>/dev/null || return 1
+        sleep 1
+        n=$((n + 1))
+    done
+    return 1
+}
+
+stop() {
+    log "Stop requested."
+    kill -TERM "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    exit 0
+}
+
+main() {
+    pid=''
+    trap stop TERM INT
+    log "CUPS $(apk info -v 2>/dev/null | sed -n 's/^cups-\([0-9].*\)/\1/p')"
+
+    mkdir -p /data/ssl /run/cups/certs "$RUN"
+    chmod 0700 /data/ssl
+    touch "$KNOWN"
+    : > "$RUN/present"
+    : > "$RUN/handled"
+    write_config
+    /usr/sbin/cupsd -t || log "cupsd reports a configuration problem (see above)."
+
+    last_signature=''
+    retries=0
+    check_usb
+    if [ "$(option forget_missing_printers)" = true ]; then
+        awk -F '\t' 'NR == FNR { keep[$1] = 1; next } $1 in keep' "$RUN/present" "$KNOWN" > "$RUN/known"
+        cat "$RUN/known" > "$KNOWN"
+        log "Printers that are not plugged in were forgotten (forget_missing_printers option)."
+    fi
+    if [ ! -s "$KNOWN" ]; then
+        log "No printer yet: plug one in, it will be set up on its own."
+        /usr/local/bin/self-test &
+    fi
+
+    failures=0
+    while :; do
+        started=$(date +%s)
+        if start_cupsd; then
+            log "CUPS started."
+            # After a crash CUPS finds its queues again. Recreating them would interrupt jobs.
+            while read -r queue; do
+                if lpstat -p "$queue" > /dev/null 2>&1 || [ ! -e "$RUN/ppd/$queue.ppd" ]; then
+                    echo "$queue"
+                fi
+            done < "$RUN/handled" > "$RUN/handled.new"
+            mv "$RUN/handled.new" "$RUN/handled"
+            while kill -0 "$pid" 2>/dev/null; do
+                check_usb
+                create_queues
+                resume_queues
+                sleep 5 &
+                wait $!
+            done
+        fi
+        kill -TERM "$pid" 2>/dev/null
+        wait "$pid" 2>/dev/null
+        # A stop after an hour of uptime does not count as a repeated failure.
+        [ $(($(date +%s) - started)) -gt 3600 ] && failures=0
+        failures=$((failures + 1))
+        if [ "$failures" -ge 5 ]; then
+            log "CUPS keeps stopping, giving up."
+            exit 1
+        fi
+        log "CUPS stopped, restarting ($failures/5)."
+        sleep 5 &
+        wait $!
+    done
+}
+
+# PRINT_SERVER_SOURCE=1 loads the functions only, for tests.
+[ -n "${PRINT_SERVER_SOURCE:-}" ] || main

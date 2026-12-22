@@ -1,0 +1,87 @@
+#!/bin/sh
+# Runs a test page through the same filters as real jobs, without printing anything.
+#   self-test [QUEUE PPD]   without arguments, checks the built-in Samsung driver
+# PDF_ONLY=1 skips the PWG Raster test, whose first half does not depend on the driver.
+set -u
+export LC_ALL=C
+PAGE=/usr/share/cups/data/default-testpage.pdf
+F=/usr/lib/cups/filter
+
+d=$(mktemp -d /tmp/self-test.XXXXXX) || exit 1
+trap 'rm -rf "$d"' EXIT
+mkdir "$d/ppd"
+if [ $# -ge 2 ]; then
+    label=$1
+    cat "$2" > "$d/ppd/self-test.ppd"
+else
+    label=built-in
+    gzip -dc /usr/share/print-server/drivers/ppd/ml1660.ppd.gz > "$d/ppd/self-test.ppd"
+fi
+PPD_FILE=$d/ppd/self-test.ppd
+chown lp:lp "$d"
+
+# run_filter NAME INPUT OUTPUT [VAR=value...]: runs a filter as the lp user, the way CUPS does.
+# Some filters look for the PPD file by queue name, given as the name of the program.
+run_filter() {
+    name=$1
+    input=$2
+    output=$3
+    shift 3
+    echo "--- $name" >> "$d/errors"
+    # shellcheck disable=SC2016
+    su-exec lp:lp env -i PATH=/usr/bin:/bin LC_ALL=C TMPDIR="$d" HOME="$d" \
+        CUPS_DATADIR=/usr/share/cups CUPS_SERVERBIN=/usr/lib/cups CUPS_SERVERROOT="$d" \
+        CUPS_SERVER=/run/cups/cups.sock \
+        PRINTER=self-test USER=lp "$@" \
+        sh -c 'exec -a self-test "$0" "$@"' "$F/$name" 1 self-test page 1 "PageSize=A4 media=iso_a4_210x297mm print-color-mode=monochrome" \
+        < "$input" > "$output" 2>> "$d/errors"
+    code=$?
+    echo "exit status $code, $(wc -c < "$output") bytes" >> "$d/errors"
+    [ $code -eq 0 ] && [ -s "$output" ]
+}
+
+# From PDF to printer data, through the filters CUPS would choose for this PPD.
+to_printer() {
+    set -- "$1" "PPD=$PPD_FILE" FINAL_CONTENT_TYPE=printer/self-test
+    source=$(sed -n 's/^\*cupsFilter:[^"]*"\([^ ]*\) .*/\1/p' "$PPD_FILE" | tail -n 1)
+    program=$(sed -n 's/^\*cupsFilter:[^"]*"[^"]* \([^ "]*\)".*/\1/p' "$PPD_FILE" | tail -n 1)
+    # Some filters silently do without an unreadable PPD file: check it with one that complains.
+    run_filter gstoraster /dev/null "$d/probe" "$2"
+    if grep -q 'Failed to open PPD' "$d/errors"; then return 1; fi
+    run_filter pdftopdf "$1" "$d/page.pdf" "$2" "$3" CONTENT_TYPE=application/pdf || return 1
+    case "$source" in
+        application/vnd.cups-raster) run_filter gstoraster "$d/page.pdf" "$d/page" "$2" "$3" ;;
+        application/vnd.cups-pdf) mv "$d/page.pdf" "$d/page" ;;
+        *) run_filter pdftops "$d/page.pdf" "$d/page" "$2" "$3" ;;
+    esac || return 1
+    if [ "${program:--}" = - ]; then
+        mv "$d/page" "$d/output"
+    else
+        run_filter "$program" "$d/page" "$d/output" "$2" "$3"
+    fi && [ "$(wc -c < "$d/output")" -gt 500 ]
+}
+
+report() {
+    if [ "$2" -eq 0 ]; then
+        echo "Self-test $label, $1: OK ($(wc -c < "$d/output") bytes for the printer)"
+    else
+        echo "Self-test $label, $1: FAILED. Last lines from the filters:"
+        grep -v '^DEBUG: \(envp\|argv\)' "$d/errors" | tail -n 40
+        failed=1
+    fi
+}
+
+failed=0
+: > "$d/errors"
+to_printer "$PAGE"
+report PDF $?
+[ -z "${PDF_ONLY:-}" ] || exit $failed
+
+# Windows and Android may send PWG Raster: make some, then convert it back.
+: > "$d/errors"
+run_filter gstoraster "$PAGE" "$d/client.pwg" FINAL_CONTENT_TYPE=image/pwg-raster \
+    && run_filter rastertopdf "$d/client.pwg" "$d/client.pdf" PPD="$PPD_FILE" \
+        CONTENT_TYPE=image/pwg-raster FINAL_CONTENT_TYPE=printer/self-test \
+    && to_printer "$d/client.pdf"
+report "PWG Raster" $?
+exit $failed

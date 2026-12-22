@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadVersion</key><integer>1</integer>
+  <key>PayloadIdentifier</key><string>local.usb-print-server</string>
+  <key>PayloadUUID</key><string>7B0C5E4A-3F4D-4C3B-9A57-0D6B1E1670A1</string>
+  <key>PayloadDisplayName</key><string>USB print server</string>
+  <key>PayloadDescription</key><string>Adds the printer shared by Home Assistant to AirPrint.</string>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key><string>com.apple.airprint</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>PayloadIdentifier</key><string>local.usb-print-server.airprint</string>
+      <key>PayloadUUID</key><string>7B0C5E4A-3F4D-4C3B-9A57-0D6B1E1670A2</string>
+      <key>AirPrint</key>
+      <array>
+        <dict>
+          <key>IPAddress</key><string>YOUR_HA_IP</string>
+          <key>Port</key><integer>631</integer>
+          <key>ResourcePath</key><string>printers/QUEUE</string>
+        </dict>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

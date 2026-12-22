@@ -1,0 +1,9 @@
+# Alpine packages of printer drivers (tab separated): add or skip, package, note.
+# The weekly update tries the packages that are missing from this list and adds them here.
+add	brlaser	Brother lasers
+add	hplip	HP, only its hpcups filter is used
+add	hplip-ppd	HP
+add	splix	Samsung, Xerox, Dell, Lexmark and Toshiba lasers
+skip	epson-inkjet-printer-escpr	only sends a header and no page in our tests (1.8.8-r0)
+skip	gutenprint	the drivers are in gutenprint-cups
+skip	gutenprint-cups	70 MB, and its drivers do not print our test page (5.3.5-r0)

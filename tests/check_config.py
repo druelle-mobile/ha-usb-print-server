@@ -1,0 +1,42 @@
+"""Simple checks on config.yaml, the translations, AppArmor and the iPhone profile."""
+import pathlib
+import plistlib
+import re
+
+import yaml
+
+root = pathlib.Path(__file__).resolve().parent.parent
+app = root / "usb_print_server"
+config = yaml.safe_load((app / "config.yaml").read_text(encoding="utf8"))
+
+assert config["slug"] == app.name
+assert set(config["options"]) == set(config["schema"])
+for forbidden in ("privileged", "full_access", "docker_api", "homeassistant_api",
+                  "hassio_api", "host_network", "host_pid", "host_dbus"):
+    assert not config.get(forbidden), f"{forbidden} must not be enabled"
+
+pattern = re.fullmatch(r"match\((.*)\)", config["schema"]["allowed_networks"][0])[1]
+assert all(re.match(pattern, n) for n in config["options"]["allowed_networks"])
+
+for language in (app / "translations").glob("*.yaml"):
+    texts = yaml.safe_load(language.read_text(encoding="utf8"))
+    assert set(texts["configuration"]) == set(config["schema"]), language.name
+
+profiles = re.findall(r"^profile ([^ ]+)", (app / "apparmor.txt").read_text(encoding="utf8"), re.M)
+assert profiles == [config["slug"]]
+
+phone_profiles = list((root / "phone").glob("*.mobileconfig"))
+assert phone_profiles
+for profile in phone_profiles:
+    plistlib.loads(profile.read_bytes())
+
+for line in (app / "drivers" / "packages.tsv").read_text(encoding="utf8").splitlines():
+    if not line.startswith("#"):
+        state, package, note = line.split("\t")
+        assert state in ("add", "skip") and package and note, line
+
+for file in root.rglob("*"):
+    if file.is_file() and ".git" not in file.parts:
+        assert b"\r\n" not in file.read_bytes(), f"Windows line endings: {file}"
+
+print("Configuration is valid")

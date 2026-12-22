@@ -1,0 +1,38 @@
+name: Serveur d'impression USB
+version: "2026.12.23"
+slug: usb_print_server
+description: Partage sur le réseau les imprimantes USB (HP, Samsung, Brother et d'autres)
+arch:
+  - amd64
+startup: application
+boot: auto
+timeout: 20
+usb: true
+tmpfs: true
+# No Supervisor token in the container: the app does not need one.
+supervisor_api_tcp: false
+watchdog: tcp://[HOST]:[PORT:631]
+ports:
+  631/tcp: 631
+backup_exclude:
+  - ssl
+options:
+  allowed_networks:
+    - 192.168.1.0/24
+  paper_size: A4
+  toner_save: false
+  driver_overrides: []
+  forget_missing_printers: false
+  raw_printing: false
+  verbose_log: false
+schema:
+  allowed_networks:
+    - 'match(^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}$)'
+  paper_size: list(A4|Letter)
+  toner_save: bool
+  driver_overrides:
+    - printer: str(1,)
+      driver: str(1,)
+  forget_missing_printers: bool
+  raw_printing: bool
+  verbose_log: bool

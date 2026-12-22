@@ -1,0 +1,271 @@
+# USB print server for Home Assistant
+
+[![CI](https://github.com/druelle-mobile/ha-usb-print-server/actions/workflows/ci.yml/badge.svg)](https://github.com/druelle-mobile/ha-usb-print-server/actions/workflows/ci.yml)
+
+**English** · [Français](#français)
+
+A Home Assistant app that gives old USB printers a second life on the network. Plug a printer into the
+machine that runs Home Assistant: it is recognised, set up, and ready for the computers and phones of
+the house.
+
+- **Nothing to configure**: the driver is chosen from what the printer reports over USB.
+- **Several printers at once**, each with its own queue, kept after a restart.
+- **Works with** Windows, macOS, Linux, Android and iOS, through the standard IPP protocol.
+- **Locked down**: no web interface, no remote administration, local network only.
+
+> [!NOTE]
+> This project is young. Automated tests cover detection, drivers and printing up to the USB port, but
+> no printer has been confirmed on paper yet. Reports are welcome.
+
+## Supported printers
+
+| Brand | Driver |
+| --- | --- |
+| HP | HPLIP |
+| Brother lasers | brlaser |
+| Samsung lasers, and some Xerox, Dell, Lexmark and Toshiba | SpliX |
+| Any brand, if the printer speaks PCL XL, PostScript or PCL 5 | generic |
+
+**[Full list by brand and model](docs/PRINTERS.md)**
+
+Some printers cannot work, and the log says why: HP models that need HP's proprietary plugin (LaserJet
+1020, P1005…), some Samsung colour lasers (CLP-310…), and printers that only have a driver from their
+maker (Canon LBP2900…).
+
+## Installation
+
+You need Home Assistant OS on a 64-bit PC (`amd64`).
+
+1. Install the **Samba share** app, choose a password in its configuration and start it.
+2. Copy the `usb_print_server` folder of this repository to the `local_apps` share
+   (`\\YOUR_HA_IP\local_apps` in Windows Explorer).
+3. In **Settings > Apps > App store**, open the ⋮ menu, choose **Check for updates** and reload the page.
+4. Install the app from the local apps section. The image is built on your machine: allow several minutes.
+5. In **Configuration**, set **Allowed networks** to your own network, for example `192.168.1.0/24`.
+6. Turn on **Start on boot** and **Watchdog**, then start the app.
+7. Plug the printer in and switch it on. The **Log** shows the address to use:
+
+   ```
+   Queue Brother-HL-2130 ready, driver "Brother HL-2130 series". Address: http://<Home Assistant IP>:631/printers/Brother-HL-2130
+   ```
+
+## Adding the printer to your devices
+
+Replace `YOUR_HA_IP` with the IP address of Home Assistant and `QUEUE` with the name shown in the log.
+The printer does not show up by itself: it is added once, by hand (see [Security](#security)).
+
+**Windows 11**: **Settings > Bluetooth & devices > Printers & scanners > Add device > Add manually >
+Select a shared printer by name**, then paste `http://YOUR_HA_IP:631/printers/QUEUE`. If a driver is
+requested, choose **Microsoft > Microsoft IPP Class Driver**.
+
+**macOS**: **System Settings > Printers & Scanners > Add Printer > IP**, protocol **IPP**, address
+`YOUR_HA_IP`, queue `printers/QUEUE`.
+
+**Linux**: `lpadmin -p QUEUE -E -v ipp://YOUR_HA_IP:631/printers/QUEUE -m everywhere`
+
+**Android**: in the printing settings, **Default Print Service > Add printer > Add printer by IP
+address**, then `ipp://YOUR_HA_IP:631/printers/QUEUE`.
+
+**iPhone, iPad**: edit `YOUR_HA_IP` and `QUEUE` in [phone/printer.mobileconfig](phone/printer.mobileconfig),
+send yourself the file, open it and install the profile in **Settings > General > VPN & Device
+Management**. It is reported as unsigned, which is expected.
+
+## Options
+
+| Option | Use |
+| --- | --- |
+| Allowed networks | The only private networks that may print. |
+| Paper size, Toner save | Default settings of the printers. |
+| Forced drivers | See [Forcing a driver](#forcing-a-driver). |
+| Forget missing printers | At startup, removes the printers that are not plugged in and switched on. |
+| Accept raw data | Fallback, to print from Windows with the maker's own driver. |
+| Verbose log | Troubleshooting only: document names may appear in the log. |
+
+### Forcing a driver
+
+If the log says `no driver found`, or if pages come out wrong, try the driver of a similar model or a
+generic one: `Generic PCL XL`, `Generic PostScript` or `Generic PCL`.
+
+```yaml
+- printer: HL-2135        # part of the queue name
+  driver: Brother HL-2130 series
+```
+
+If it works, please report it so that the printer can be recognised for everyone.
+
+## Updating
+
+Copy the new version of the `usb_print_server` folder over the old one, then choose **Check for updates**
+in the app store and update the app.
+
+To get the latest security fixes without a new version, change `version` in `config.yaml` yourself.
+**Rebuild** is not enough: it reuses the packages that were already downloaded.
+
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| The app is not in the store | Reload with Ctrl+F5, then check **Settings > System > Logs > Supervisor**. |
+| The installation fails | The build error is in the Supervisor log. |
+| The printer does not appear in the log | Unplug it and plug it back in, try another port, wait 10 seconds. |
+| A device cannot find the printer, or access is denied | Use the IP address, not `homeassistant.local`, and check **Allowed networks**. |
+| A job keeps waiting | It prints when the printer is back, and is cancelled after 12 hours. Restarting the app loses it. |
+| `Self-test … FAILED` in the log | The lines that follow give the reason. |
+| "Permission denied" at startup | The AppArmor profile may be too strict. Remove `apparmor.txt`, change `version`, update, and report it. |
+
+## Security
+
+- Only `root`, inside the container, can administer CUPS. There is no web interface.
+- Printing is limited to the allowed networks, 200 MB per job and 20 jobs at a time.
+- Only PDF, PWG, URF, JPEG and PNG files are accepted: no PostScript, no raw data by default.
+- The app has no access to Home Assistant, the Supervisor or Docker, and has its own AppArmor profile.
+- Automatic discovery (AirPrint) would need access to every network interface of the machine. Adding the
+  printer by hand avoids it.
+- Any device of the allowed networks can print without a password. Never open port 631 to the Internet.
+
+## Development
+
+The CI builds the image, prints a page with a sample of the drivers, then runs the app with fake USB
+printers. Started by hand with `all_drivers`, it goes through every driver. The tests are in
+[tests/](tests) and need Linux, Docker and AppArmor. `docs/PRINTERS.md` is generated.
+
+Every Monday, a workflow rebuilds the image with the latest Alpine packages, tries the driver packages that
+are new in Alpine, and opens a pull request with what changed. Nothing is merged without a review. The driver
+packages are listed in [packages.tsv](usb_print_server/drivers/packages.tsv).
+
+## License
+
+The files of this repository are under the [MIT license](LICENSE). The image is built on your machine from
+Alpine packages (CUPS, Ghostscript, HPLIP, SpliX, brlaser and others), which keep their own licenses.
+
+## Français
+
+[English](#usb-print-server-for-home-assistant) · **Français**
+
+Une application Home Assistant qui redonne vie aux vieilles imprimantes USB, sur le réseau. Branchez une
+imprimante sur la machine qui fait tourner Home Assistant : elle est reconnue, configurée et prête pour
+les ordinateurs et téléphones de la maison.
+
+- **Rien à configurer** : le pilote est choisi d'après ce que l'imprimante annonce en USB.
+- **Plusieurs imprimantes à la fois**, chacune avec sa file, conservées après un redémarrage.
+- **Compatible** Windows, macOS, Linux, Android et iOS, par le protocole standard IPP.
+- **Verrouillée** : ni interface web, ni administration à distance, réseau local seulement.
+
+> [!NOTE]
+> Ce projet est jeune. Des tests automatiques couvrent la détection, les pilotes et l'impression jusqu'au
+> port USB, mais aucune imprimante n'a encore été confirmée sur papier. Les retours sont bienvenus.
+
+### Imprimantes prises en charge
+
+| Marque | Pilote |
+| --- | --- |
+| HP | HPLIP |
+| Lasers Brother | brlaser |
+| Lasers Samsung, et certains Xerox, Dell, Lexmark et Toshiba | SpliX |
+| Toute marque, si l'imprimante parle PCL XL, PostScript ou PCL 5 | générique |
+
+**[Liste complète par marque et modèle](docs/PRINTERS.md)** (en anglais)
+
+Certaines imprimantes ne peuvent pas marcher, et le journal dit pourquoi : les HP qui exigent le module
+propriétaire de HP (LaserJet 1020, P1005…), certaines Samsung laser couleur (CLP-310…) et celles qui n'ont
+que le pilote de leur fabricant (Canon LBP2900…).
+
+### Installation
+
+Il faut Home Assistant OS sur un PC 64 bits (`amd64`).
+
+1. Installez l'application **Samba share**, choisissez un mot de passe dans sa configuration et démarrez-la.
+2. Copiez le dossier `usb_print_server` de ce dépôt dans le partage `local_apps`
+   (`\\IP_DE_HA\local_apps` dans l'Explorateur Windows).
+3. Dans **Paramètres > Applications > Boutique**, ouvrez le menu ⋮, choisissez **Rechercher des mises à
+   jour** et rechargez la page.
+4. Installez l'application depuis la section des applications locales. L'image est construite sur votre
+   machine : comptez plusieurs minutes.
+5. Dans **Configuration**, indiquez votre réseau dans **Réseaux autorisés**, par exemple `192.168.1.0/24`.
+6. Activez **Lancer au démarrage** et **Chien de garde**, puis démarrez l'application.
+7. Branchez l'imprimante et allumez-la. Le **Journal** (en anglais) donne l'adresse à utiliser :
+
+   ```
+   Queue Brother-HL-2130 ready, driver "Brother HL-2130 series". Address: http://<Home Assistant IP>:631/printers/Brother-HL-2130
+   ```
+
+### Ajouter l'imprimante sur vos appareils
+
+Remplacez `IP_DE_HA` par l'adresse IP de Home Assistant et `FILE` par le nom affiché dans le journal.
+L'imprimante n'apparaît pas toute seule : on l'ajoute une fois, à la main (voir [Sécurité](#sécurité)).
+
+**Windows 11** : **Paramètres > Bluetooth et appareils > Imprimantes et scanners > Ajouter un appareil >
+Ajouter manuellement > Sélectionner une imprimante partagée par nom**, puis collez
+`http://IP_DE_HA:631/printers/FILE`. Si un pilote est demandé, choisissez **Microsoft > Microsoft IPP Class
+Driver**.
+
+**macOS** : **Réglages Système > Imprimantes et scanners > Ajouter une imprimante > IP**, protocole **IPP**,
+adresse `IP_DE_HA`, file d'attente `printers/FILE`.
+
+**Linux** : `lpadmin -p FILE -E -v ipp://IP_DE_HA:631/printers/FILE -m everywhere`
+
+**Android** : dans les réglages d'impression, **Service d'impression par défaut > Ajouter une imprimante >
+Ajouter au moyen de l'adresse IP**, puis `ipp://IP_DE_HA:631/printers/FILE`.
+
+**iPhone, iPad** : remplacez `YOUR_HA_IP` et `QUEUE` dans
+[phone/printer.mobileconfig](phone/printer.mobileconfig), envoyez-vous le fichier, ouvrez-le, puis installez
+le profil dans **Réglages > Général > VPN et gestion de l'appareil**. Il est signalé comme non signé, c'est
+normal.
+
+### Options
+
+| Option | Rôle |
+| --- | --- |
+| Réseaux autorisés | Les seuls réseaux privés qui peuvent imprimer. |
+| Format de papier, Économie de toner | Réglages par défaut des imprimantes. |
+| Pilotes imposés | Voir [Imposer un pilote](#imposer-un-pilote). |
+| Oublier les imprimantes absentes | Au démarrage, retire celles qui ne sont pas branchées et allumées. |
+| Accepter les données brutes | Secours, pour imprimer depuis Windows avec le pilote du fabricant. |
+| Journal détaillé | Dépannage seulement : des noms de documents peuvent apparaître. |
+
+#### Imposer un pilote
+
+Si le journal indique `no driver found`, ou si les pages sortent mal, essayez le pilote d'un modèle proche
+ou un pilote générique : `Generic PCL XL`, `Generic PostScript` ou `Generic PCL`.
+
+```yaml
+- printer: HL-2135        # une partie du nom de la file
+  driver: Brother HL-2130 series
+```
+
+Si ça marche, signalez-le pour que l'imprimante soit reconnue chez tout le monde.
+
+### Mise à jour
+
+Copiez la nouvelle version du dossier `usb_print_server` par-dessus l'ancienne, puis choisissez **Rechercher
+des mises à jour** dans la boutique et mettez l'application à jour.
+
+Pour obtenir les derniers correctifs de sécurité sans nouvelle version, changez vous-même `version` dans
+`config.yaml`. **Reconstruire** ne suffit pas : les paquets déjà téléchargés seraient réutilisés.
+
+### Dépannage
+
+| Symptôme | À faire |
+| --- | --- |
+| L'application n'est pas dans la boutique | Rechargez avec Ctrl+F5, puis regardez **Paramètres > Système > Journaux > Supervisor**. |
+| L'installation échoue | L'erreur de construction est dans le journal du Supervisor. |
+| L'imprimante n'apparaît pas dans le journal | Débranchez-la et rebranchez-la, essayez un autre port, attendez 10 secondes. |
+| Un appareil ne trouve pas l'imprimante, ou l'accès est refusé | Utilisez l'adresse IP, pas `homeassistant.local`, et vérifiez **Réseaux autorisés**. |
+| Un travail reste en attente | Il part quand l'imprimante revient et il est annulé après 12 heures. Redémarrer l'application le perd. |
+| `Self-test … FAILED` dans le journal | Les lignes suivantes donnent la raison. |
+| « Permission denied » au démarrage | Le profil AppArmor est peut-être trop strict. Retirez `apparmor.txt`, changez `version`, mettez à jour et signalez-le. |
+
+### Sécurité
+
+- Seul `root`, dans le conteneur, peut administrer CUPS. Il n'y a pas d'interface web.
+- L'impression est limitée aux réseaux autorisés, à 200 Mo par travail et à 20 travaux à la fois.
+- Seuls les fichiers PDF, PWG, URF, JPEG et PNG sont acceptés : ni PostScript, ni données brutes par défaut.
+- L'application n'a aucun accès à Home Assistant, au Supervisor ou à Docker, et a son propre profil AppArmor.
+- La détection automatique (AirPrint) exigerait un accès à toutes les interfaces réseau de la machine.
+  L'ajout à la main l'évite.
+- Tout appareil des réseaux autorisés peut imprimer sans mot de passe. N'ouvrez jamais le port 631 sur Internet.
+
+### Licence
+
+Les fichiers de ce dépôt sont sous [licence MIT](LICENSE). L'image est construite sur votre machine à partir
+de paquets Alpine (CUPS, Ghostscript, HPLIP, SpliX, brlaser et d'autres), qui gardent leur propre licence.
