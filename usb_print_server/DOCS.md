@@ -12,12 +12,11 @@ driver and its address, `http://IP_ADDRESS:631/printers/QUEUE`.
 
 Turn on **Watchdog** so that Home Assistant restarts the app if it stops.
 
-To get security fixes, change `version` in `config.yaml`, then update the app.
-"Rebuild" without changing the version reuses the old packages.
+Security fixes come with the updates of the app. "Rebuild" alone reuses the old packages.
 
 ## Français
 
-Partage les imprimantes USB sur le réseau de la maison. Branche et allume une imprimante : le journal
+Partage les imprimantes USB sur le réseau de la maison. Branchez et allumez une imprimante : le journal
 donne ensuite son pilote et son adresse, `http://ADRESSE_IP:631/printers/FILE`.
 
 - **Réseaux autorisés** : seuls ces réseaux privés peuvent imprimer.
@@ -27,7 +26,7 @@ donne ensuite son pilote et son adresse, `http://ADRESSE_IP:631/printers/FILE`.
 - **Accepter les données brutes** : secours, pour utiliser le pilote du fabricant sous Windows.
 - **Journal détaillé** : pour un dépannage seulement.
 
-Active le **Chien de garde** pour que Home Assistant relance l'application si elle s'arrête.
+Activez le **Chien de garde** pour que Home Assistant relance l'application si elle s'arrête.
 
-Pour récupérer les correctifs de sécurité, change `version` dans `config.yaml`, puis mets à jour
-l'application. « Reconstruire » sans changer la version réutilise les anciens paquets.
+Les correctifs de sécurité arrivent avec les mises à jour de l'application. « Reconstruire » seul
+réutilise les anciens paquets.

@@ -2,6 +2,7 @@ name: Serveur d'impression USB
 version: "2026.12.23"
 slug: usb_print_server
 description: Partage sur le réseau les imprimantes USB (HP, Samsung, Brother et d'autres)
+url: https://github.com/druelle-mobile/ha-usb-print-server
 arch:
   - amd64
 startup: application

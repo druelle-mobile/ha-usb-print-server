@@ -35,6 +35,11 @@ for line in (app / "drivers" / "packages.tsv").read_text(encoding="utf8").splitl
         state, package, note = line.split("\t")
         assert state in ("add", "skip") and package and note, line
 
+# Home Assistant needs this file to accept the repository, and reads every config.* as an app.
+repository = yaml.safe_load((root / "repository.yaml").read_text(encoding="utf8"))
+assert repository["name"] and repository["url"] == config["url"]
+assert [p for p in root.glob("**/config.*") if ".git" not in p.parts] == [app / "config.yaml"]
+
 for file in root.rglob("*"):
     if file.is_file() and ".git" not in file.parts:
         assert b"\r\n" not in file.read_bytes(), f"Windows line endings: {file}"
