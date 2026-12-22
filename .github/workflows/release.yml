@@ -1,0 +1,33 @@
+name: Release
+
+# Keeps a "release" pull request up to date with the next version and its changelog.
+# Merging it creates the tag and the GitHub release, and Home Assistant offers the update.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  release:
+    name: Prepare or publish the release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # start the CI on the release pull request
+      contents: write # tag, release and release branch
+      issues: write # labels of the release pull request
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        id: release
+      - name: Start the CI on the release pull request
+        # A pull request opened by a workflow does not start it on its own.
+        if: steps.release.outputs.prs_created == 'true'
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}

@@ -131,6 +131,11 @@ The CI builds the image, prints a page with a sample of the drivers, then runs t
 printers. Started by hand with `all_drivers`, it goes through every driver. The tests are in
 [tests/](tests) and need Linux, Docker and AppArmor. `docs/PRINTERS.md` is generated.
 
+Versions follow [semantic versioning](https://semver.org) and are computed from the titles of merged pull
+requests: `fix:` leads to 1.2.**4**, `feat:` to 1.**3**.0 and `feat!:` to **2**.0.0 (a minor version before
+1.0). `docs:`, `ci:`, `test:`, `refactor:` and `chore:` do not lead to a new version. A release pull request
+gathers the changes; merging it publishes the version, and Home Assistant offers the update.
+
 Every Monday, a workflow rebuilds the image with the latest Alpine packages, tries the driver packages that
 are new in Alpine, and opens a pull request with what changed. Nothing is merged without a review. The driver
 packages are listed in [packages.tsv](usb_print_server/drivers/packages.tsv).

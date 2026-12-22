@@ -77,25 +77,24 @@ fi
 cp docs/packages.txt docs/PRINTERS.md "$tmp/new/"
 python3 .github/weekly/changes.py "$tmp/old" "$tmp/new" > "$tmp/changes.md"
 
-version=$(date +%Y.%-m.%-d)
-current=$(sed -n 's/^version: "\(.*\)"/\1/p' $app/config.yaml)
-# Always newer than the current one, or Home Assistant would not offer the update.
-if [ "$(printf '%s\n' "$version" "$current" | sort -V | tail -n 1)" = "$current" ]; then version=$current.1; fi
-sed -i "s/^version: .*/version: \"$version\"/" $app/config.yaml
+# The title leads to the next version: "feat" for new printers, "fix" for the rest.
+updated=$(sed -n '/^### Updated packages/,/^### /s/^- \([^ ]*\) .* → \(.*\)/\1 \2/p' "$tmp/changes.md")
+if grep -q '^### Newly supported printers' "$tmp/changes.md"; then
+    title="feat: support more printers"
+elif grep -q '^cups ' <<< "$updated"; then
+    title="fix: update CUPS to $(sed -n 's/^cups //p' <<< "$updated" | sed 's/-r[0-9]*$//')"
+else
+    title="fix: update the Alpine packages"
+fi
 {
-    printf '# Changelog\n\n## %s\n\n' "$version"
-    sed -n 's/^### \(.*\)/- \1:/p; s/^- /  - /p' "$tmp/changes.md"
-    sed -n '3,$p' $app/CHANGELOG.md | sed '1{/^$/!s/^/\n/}'
-} > "$tmp/changelog"
-cp "$tmp/changelog" $app/CHANGELOG.md
-{
-    echo "The weekly check found changes in the Alpine packages. Version $version contains them."
+    echo "The weekly check found changes in the Alpine packages. They reach users with the next release."
     echo
     if [ -s "$tmp/tried.md" ]; then printf '### Driver packages new in Alpine\n\n'; cat "$tmp/tried.md"; echo; fi
     cat "$tmp/changes.md"
     echo "The CI prints a page with every driver on this branch: merge only if it is green."
     echo "Security fixes are in the package changelogs: <https://security.alpinelinux.org/>."
 } > "$tmp/body.md"
+echo "Title: $title"
 tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" < "$tmp/body.md"
 [ -z "${DRY_RUN:-}" ] || exit 0
 
@@ -103,12 +102,12 @@ tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" < "$tmp/body.md"
 git config user.name 'github-actions[bot]'
 git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 git switch -C $branch
-git commit -qam "Update to $version"
+git commit -qam "$title"
 git push --force origin $branch
 if [ -n "$(gh pr list --head $branch --state open --json number -q '.[].number')" ]; then
-    gh pr edit $branch --title "Update to $version" --body-file "$tmp/body.md"
+    gh pr edit $branch --title "$title" --body-file "$tmp/body.md"
 else
-    gh pr create --base "$BASE" --head $branch --title "Update to $version" --body-file "$tmp/body.md"
+    gh pr create --base "$BASE" --head $branch --title "$title" --body-file "$tmp/body.md"
 fi
 # A pull request opened by a workflow does not start the CI on its own.
 gh workflow run ci.yml --ref $branch -f all_drivers=true
