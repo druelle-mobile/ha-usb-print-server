@@ -66,8 +66,12 @@ done < "$tmp/candidates"
 [ $rebuild = no ] || build
 
 # --- What changed ------------------------------------------------------------------------
-docker run --rm --entrypoint /bin/sh $image -c \
-    '{ apk info -v 2> /dev/null; cat /usr/share/print-server/drivers/packages.txt; } | sort -u' > docs/packages.txt
+docker build --quiet --pull --build-arg "BUILD_VERSION=$stamp" -t $image-announcer airprint_announcer > /dev/null
+{
+    docker run --rm --entrypoint /bin/sh $image -c \
+        'apk info -v 2> /dev/null; cat /usr/share/print-server/drivers/packages.txt'
+    docker run --rm --entrypoint /bin/sh $image-announcer -c 'apk info -v 2> /dev/null'
+} | LC_ALL=C sort -u > docs/packages.txt
 docker run --rm --entrypoint cat $image /usr/share/print-server/drivers/index.tsv > "$tmp/index.tsv"
 python3 docs/printer-list.py "$tmp/index.tsv" > docs/PRINTERS.md
 if git diff --quiet; then

@@ -1,0 +1,11 @@
+{
+	NAME "List the printers"
+	OPERATION CUPS-Get-Printers
+	GROUP operation-attributes-tag
+	ATTR charset attributes-charset utf-8
+	ATTR naturalLanguage attributes-natural-language en
+	ATTR keyword requested-attributes printer-name,printer-info,printer-location,printer-make-and-model,printer-uuid,printer-type,urf-supported,document-format-supported,color-supported,sides-supported
+	STATUS successful-ok
+	# No printer yet.
+	STATUS client-error-not-found
+}

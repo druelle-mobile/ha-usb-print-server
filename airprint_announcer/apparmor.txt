@@ -1,0 +1,43 @@
+#include <tunables/global>
+
+profile airprint_announcer flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Avahi starts as root, then switches to its own user.
+  capability chown,
+  capability dac_override,
+  capability kill,
+  capability setgid,
+  capability setuid,
+
+  # Multicast announcements over UDP, and a TCP question to the print server.
+  network inet dgram,
+  network inet stream,
+  network netlink raw,
+  network netlink dgram,
+  network unix stream,
+  network unix dgram,
+  unix,
+  signal,
+
+  # Programs and libraries: read and execute only.
+  / r,
+  /{usr/,usr/local/,}{bin,sbin}/ r,
+  /{usr/,usr/local/,}{bin,sbin}/** mrix,
+  /{usr/,}lib/{,**} mrix,
+  /usr/share/{,**} r,
+  /etc/{,**} r,
+  /data/{,**} r,
+
+  /etc/avahi/services/{,**} rw,
+  /run/{,**} rwk,
+  /tmp/{,**} rw,
+  deny /run/supervisor/** rwklx,
+
+  /dev/{null,zero,random,urandom,tty} rw,
+  /dev/{pts,fd}/{,**} rw,
+  /proc/{,**} r,
+  /sys/class/net/{,**} r,
+  /sys/devices/**/net/{,**} r,
+  /sys/fs/cgroup/{,**} r,
+}

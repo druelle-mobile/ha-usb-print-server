@@ -1,0 +1,18 @@
+name: Annonce AirPrint
+version: "1.0.0" # x-release-please-version
+slug: airprint_announcer
+description: Fait apparaître les imprimantes du Serveur d'impression USB sur iPhone, iPad, Mac et Android
+url: https://github.com/druelle-mobile/ha-usb-print-server
+arch:
+  - amd64
+startup: application
+boot: auto
+# Announcements are multicast packets, which only leave through the host network. This is
+# the reason for a separate app: it sees neither the printers nor the documents.
+host_network: true
+tmpfs: true
+supervisor_api_tcp: false
+options:
+  server_port: 631
+schema:
+  server_port: port

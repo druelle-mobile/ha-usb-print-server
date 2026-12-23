@@ -2,7 +2,9 @@
 version: 2
 updates:
   - package-ecosystem: docker
-    directory: /usb_print_server
+    directories:
+      - /usb_print_server
+      - /airprint_announcer
     schedule:
       interval: weekly
     commit-message:
