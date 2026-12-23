@@ -95,6 +95,7 @@ plug 1-2 702
 wait_for_log announcer-ci 40 'Announced: Samsung ML-1670 (Samsung-ML-1670-2)'
 sleep 3
 [ "$(ask _universal._sub._ipp._tcp.local PTR | grep -c '_universal.*PTR')" -eq 2 ] || fail "two identical printers are not told apart"
+[ "$(docker logs announcer-ci 2>&1 | grep -c 'Announced: Samsung ML-1670\.')" -eq 1 ] || fail "the first printer was announced again"
 ok "two identical printers are both announced"
 
 docker rm -f server-ci > /dev/null

@@ -41,6 +41,8 @@ CONF
     log "Announcing on $(echo "$1" | tr '\n' ' ')as usb-print-server.local."
 }
 
+service_name() { sed -n 's/.*<name>\(.*\)<\/name>.*/\1/p' "$1"; }
+
 # Asks for the printers and updates the announcements if something changed.
 refresh() {
     mkdir -p /run/announcer/new
@@ -58,11 +60,17 @@ refresh() {
         [ "$failures" -ge 3 ] || return 0
     fi
     diff -r /run/announcer/new /etc/avahi/services > /dev/null 2>&1 && return 0
-    find /etc/avahi/services -name '*.service' -delete
+    # Only touch what changed, so that the other printers stay announced.
+    for file in /etc/avahi/services/*.service; do
+        [ -e "$file" ] && [ ! -e "/run/announcer/new/${file##*/}" ] || continue
+        log "No longer announced: $(service_name "$file")."
+        rm -f "$file"
+    done
     for file in /run/announcer/new/*.service; do
         [ -e "$file" ] || continue
+        cmp -s "$file" "/etc/avahi/services/${file##*/}" && continue
         cp "$file" /etc/avahi/services/
-        log "Announced: $(sed -n 's/.*<name>\(.*\)<\/name>.*/\1/p' "$file")."
+        log "Announced: $(service_name "$file")."
     done
     [ -n "$(ls /etc/avahi/services)" ] || log "No printer to announce."
     kill -HUP "$pid"

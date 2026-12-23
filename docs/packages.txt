@@ -3,6 +3,7 @@ alpine-baselayout-data-3.8.0-r0
 alpine-keys-2.6-r0
 alpine-release-3.25.1-r0
 apk-tools-3.0.15-r0
+avahi-0.9_rc5-r1
 avahi-glib-0.9_rc5-r1
 avahi-libs-0.9_rc5-r1
 bc-1.08.2-r1
@@ -30,6 +31,7 @@ gmp-6.3.0-r4
 gnutls-3.8.14-r0
 hplip-3.26.6-r0
 hplip-ppd-3.26.6-r0
+ipptool-2.4.21-r0
 jbig2dec-0.20-r0
 jq-1.8.2-r0
 lcms2-2.19.1-r0
@@ -37,8 +39,11 @@ libapk-3.0.15-r0
 libblkid-2.42.4-r3
 libbsd-0.12.2-r0
 libbz2-1.0.8-r6
+libcap2-2.78-r1
 libcrypto3-3.5.10-r0
+libdaemon-0.14-r6
 libeconf-0.8.8-r0
+libevent-2.1.13-r0
 libexif-0.6.26-r0
 libexpat-2.11.0-r0
 libffi-3.8.3-r0
