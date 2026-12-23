@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/druelle-mobile/ha-usb-print-server/compare/v1.1.0...v1.1.1) (2026-12-23)
+
+
+### Fixes and updates
+
+* keep dark greys apart from black on the Samsung ML-1670 ([#12](https://github.com/druelle-mobile/ha-usb-print-server/issues/12)) ([1d1d449](https://github.com/druelle-mobile/ha-usb-print-server/commit/1d1d449c27a32ad475ab57d2fcb94b131e7e51a2))
+
 ## [1.1.0](https://github.com/druelle-mobile/ha-usb-print-server/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 
