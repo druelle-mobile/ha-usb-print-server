@@ -25,7 +25,6 @@ BASE_FILTERS = {"-", "rastertohp", "gstopxl"}
 DROPPED_FILTERS = {"hpps"}
 NEEDS_PLUGIN = "needs the proprietary HP plugin"
 DAMAGED = "its driver file is damaged in HPLIP"
-NEEDS_JBIG = "needs JBIG compression, missing from the Alpine driver"
 
 
 def clean(text):
@@ -124,9 +123,6 @@ class Catalog:
             reason = NEEDS_PLUGIN
         elif path and not self.readable(path):
             reason = DAMAGED
-        elif "rastertoqpdl" in filters or "pstoqpdl" in filters:
-            if re.search(r"cupsCompression (19|21)\b", text):
-                reason = NEEDS_JBIG
 
         text = re.sub(r'^(\*cupsFilter:\s*"application/vnd\.cups-postscript 0) hpps"', r'\1 -"',
                       text, flags=re.M)
@@ -186,11 +182,17 @@ class Catalog:
         for line in open(path, encoding="utf8"):
             if line.startswith("#") or not line.strip():
                 continue
-            alias, target = line.rstrip("\n").split("\t")
+            alias, target, changes = line.rstrip("\n").split("\t")
             base, text = self.texts[target]
             old, new = target.split(" ", 1)[1], alias.split(" ", 1)[1]
             text = re.sub(r"^\*(ModelName|ShortNickName|NickName|Product):.*$",
                           lambda m: m[0].replace(old, new), text, flags=re.M)
+            if changes == "jbig":
+                text = text.replace("/cupsCompression 17>>", "/cupsCompression 21>>")
+                text = re.sub(r'^\*QPDL QPDLVersion: "3"$', '*QPDL QPDLVersion: "5"\n*QPDL PacketSize: "512"',
+                              text, flags=re.M)
+                if "cupsCompression 21" not in text or "PacketSize" not in text:
+                    sys.exit(f"Cannot adapt the {target} driver to JBIG")
             self.add_text(text, re.sub(r"[^a-z0-9]", "", new.lower()) + ".ppd")
 
     def write(self):

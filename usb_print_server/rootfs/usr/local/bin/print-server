@@ -262,7 +262,7 @@ stop() {
 main() {
     pid=''
     trap stop TERM INT
-    log "CUPS $(apk info -v 2>/dev/null | sed -n 's/^cups-\([0-9].*\)/\1/p')"
+    log "USB print server ${APP_VERSION:-}, CUPS $(apk info -v 2>/dev/null | sed -n 's/^cups-\([0-9].*\)/\1/p')"
 
     mkdir -p /data/ssl /run/cups/certs "$RUN"
     chmod 0700 /data/ssl

@@ -1,2 +1,4 @@
-# Printer	Driver it works with (tab separated). SpliX lists the ML-1670 as working.
-Samsung ML-1670	Samsung ML-1660
+# Printer	Driver it derives from	Changes to that driver (tab separated)
+# jbig: the ML-1670 rejects the ML-1660 data ("INTERNAL ERROR - Please use the proper driver").
+# Samsung's own driver sends it JBIG bands (type 0x15) in version 5 of the QPDL language.
+Samsung ML-1670	Samsung ML-1660	jbig

@@ -30,7 +30,8 @@ jobs:
       - name: Scripts
         run: |
           shellcheck -s dash usb_print_server/rootfs/usr/local/bin/* \
-            usb_print_server/rootfs/usr/share/print-server/prepare-image.sh
+            usb_print_server/rootfs/usr/share/print-server/prepare-image.sh \
+            usb_print_server/drivers/build-splix.sh
           shellcheck tests/*.sh .github/weekly/*.sh
       - name: Configuration and iPhone profile
         run: python3 tests/check_config.py
@@ -81,4 +82,12 @@ jobs:
       - name: Build the image
         run: docker build --pull --build-arg BUILD_VERSION=ci -t print-server-test usb_print_server
       - name: Test the app (printing, access control, recovery)
-        run: tests/integration.sh print-server-test
+        run: |
+          sudo apt-get install -qy jbigkit-bin > /dev/null
+          tests/integration.sh print-server-test
+        env:
+          PAGE_IMAGE: ${{ github.workspace }}/page.pbm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: printed-page
+          path: page.pbm

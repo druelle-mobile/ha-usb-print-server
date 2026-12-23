@@ -29,8 +29,7 @@ the house.
 **[Full list by brand and model](docs/PRINTERS.md)**
 
 Some printers cannot work, and the log says why: HP models that need HP's proprietary plugin (LaserJet
-1020, P1005…), some Samsung colour lasers (CLP-310…), and printers that only have a driver from their
-maker (Canon LBP2900…).
+1020, P1005…) and printers that only have a driver from their maker (Canon LBP2900…).
 
 ## Installation
 
@@ -143,7 +142,8 @@ packages are listed in [packages.tsv](usb_print_server/drivers/packages.tsv).
 ## License
 
 The files of this repository are under the [MIT license](LICENSE). The image is built on your machine from
-Alpine packages (CUPS, Ghostscript, HPLIP, SpliX, brlaser and others), which keep their own licenses.
+Alpine packages (CUPS, Ghostscript, HPLIP, brlaser and others) and from the sources of SpliX and JBIG-KIT
+(GPL). They keep their own licenses.
 
 ## Français
 
@@ -174,8 +174,8 @@ les ordinateurs et téléphones de la maison.
 **[Liste complète par marque et modèle](docs/PRINTERS.md)** (en anglais)
 
 Certaines imprimantes ne peuvent pas marcher, et le journal dit pourquoi : les HP qui exigent le module
-propriétaire de HP (LaserJet 1020, P1005…), certaines Samsung laser couleur (CLP-310…) et celles qui n'ont
-que le pilote de leur fabricant (Canon LBP2900…).
+propriétaire de HP (LaserJet 1020, P1005…) et celles qui n'ont que le pilote de leur fabricant (Canon
+LBP2900…).
 
 ### Installation
 
@@ -275,4 +275,5 @@ reconstruite avec les derniers paquets Alpine, correctifs de sécurité compris.
 ### Licence
 
 Les fichiers de ce dépôt sont sous [licence MIT](LICENSE). L'image est construite sur votre machine à partir
-de paquets Alpine (CUPS, Ghostscript, HPLIP, SpliX, brlaser et d'autres), qui gardent leur propre licence.
+de paquets Alpine (CUPS, Ghostscript, HPLIP, brlaser et d'autres) et des sources de SpliX et de JBIG-KIT
+(GPL). Ils gardent leur propre licence.

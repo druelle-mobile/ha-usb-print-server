@@ -140,6 +140,9 @@ done
 ok "PDF, PWG and URF are advertised"
 
 docker exec client lp -h $ip:631 -d Samsung-ML-1670 /page.pdf
+wait_for_output
+docker exec $app cat /tmp/output-Samsung-ML-1670 > "$tmp/ml1670.spl"
+python3 "$root/tests/check_qpdl.py" "$tmp/ml1670.spl" "${PAGE_IMAGE:-$tmp/page.pbm}" || fail "the ML-1670 would reject this data"
 expect_print
 ok "a PDF sent over the network reaches the printer as SPL"
 
