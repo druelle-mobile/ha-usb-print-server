@@ -28,7 +28,10 @@ while data[at] == 0x0C:
     content, total = data[at + 12:at + 8 + size], int.from_bytes(data[at + 8 + size:at + 12 + size], "big")
     assert sum(content) == total, f"wrong checksum in band {band[1]}"
     image = subprocess.run(["jbgtopbm"], input=header + content, capture_output=True, check=True).stdout
-    bands[band[1]] = image.split(b"\n", 2)[2] if image.startswith(b"P4\n") else sys.exit("no image")
+    magic, columns, height, pixels = image.split(b"\n", 3)
+    assert (magic, int(columns), int(height)) == (b"P4", width, 128), "unexpected image"
+    assert len(pixels) == width // 8 * 128, "incomplete image"
+    bands[band[1]] = pixels
     at += 12 + size
 assert data[at] == 1 and data.rstrip(b"\n").endswith(b"\x1b%-12345X"), "unexpected end of the page"
 
