@@ -18,7 +18,7 @@ expect ok 'HP LaserJet Pro M404-M405' 'MFG:HP;CMD:PJL,PCL;MDL:HP LaserJet Pro M4
 expect ok 'HP Deskjet 2130 Series' 'MFG:HP;MDL:DeskJet 2130 series;CMD:PCL3GUI,PJL;'
 expect ok 'Brother HL-2130 series' 'MFG:Brother;CMD:PJL,HBP;MDL:HL-2130 series;CLS:PRINTER;'
 expect unsupported 'HP LaserJet 1020' 'MFG:Hewlett-Packard;MDL:HP LaserJet 1020;CMD:ZJS;'
-expect unsupported 'Samsung CLP-310' 'MFG:Samsung;MDL:CLP-310;CMD:SPLC;'
+expect ok 'Samsung CLP-310' 'MFG:Samsung;MDL:CLP-310;CMD:SPLC;'
 expect none - 'MFG:EPSON;CMD:ESCPL2,BDC,D4;MDL:ET-2710 Series;CLS:PRINTER;'
 expect generic 'Generic PCL XL' 'MFG:Kyocera;MODEL:FS-1370DN;COMMAND SET:PCLXL,PCL5E,PJL;'
 expect generic 'Generic PostScript' 'MFG:Unknown;MDL:Laser 1;CMD:POSTSCRIPT,PJL;'
