@@ -1,5 +1,5 @@
 name: Serveur d'impression USB
-version: "1.1.0" # x-release-please-version
+version: "1.1.1" # x-release-please-version
 slug: usb_print_server
 description: Partage sur le réseau les imprimantes USB (HP, Samsung, Brother et d'autres)
 url: https://github.com/druelle-mobile/ha-usb-print-server
