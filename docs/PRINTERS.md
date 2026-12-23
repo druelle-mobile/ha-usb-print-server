@@ -2,11 +2,12 @@
 
 Generated from the driver catalog by [printer-list.py](printer-list.py): do not edit.
 
-1303 models have a driver. Models of the same family often work too: if yours is close to one
+1313 models have a driver. Models of the same family often work too: if yours is close to one
 of these but is not recognised, see [Forcing a driver](../README.md#forcing-a-driver).
 Printers of any brand that speak PCL XL, PostScript or PCL 5 use a generic driver.
 
-A driver being listed does not mean that it was tried on the real printer.
+A driver being listed does not mean that it was tried on the real printer. Confirmed on paper so far:
+Samsung ML-1674 (ML-1670 series).
 
 | Brand | Models |
 | --- | --- |
@@ -15,9 +16,9 @@ A driver being listed does not mean that it was tried on the real printer.
 | [Dell](#dell) | 2 |
 | [HP](#hp) | 1124 |
 | [Lexmark](#lexmark) | 1 |
-| [Samsung](#samsung) | 46 |
+| [Samsung](#samsung) | 55 |
 | [Toshiba](#toshiba) | 1 |
-| [Xerox](#xerox) | 19 |
+| [Xerox](#xerox) | 20 |
 
 ## Supported
 
@@ -1313,9 +1314,18 @@ A driver being listed does not mean that it was tried on the real printer.
 
 ### Samsung
 
+- CLP-200
+- CLP-300
+- CLP-310
+- CLP-310N
+- CLP-315
 - CLP-500
 - CLP-510
 - CLP-550
+- CLP-600
+- CLX-216X
+- CLX-2170
+- CLX-3160
 - ML-1510
 - ML-1520
 - ML-1610
@@ -1382,6 +1392,7 @@ A driver being listed does not mean that it was tried on the real printer.
 - Phaser 3425
 - Phaser 5500
 - Phaser 6100
+- Phaser 6110
 - WorkCentre 3119
 - WorkCentre PE16
 - WorkCentre PE114e
@@ -1463,20 +1474,4 @@ A driver being listed does not mean that it was tried on the real printer.
 - LaserJet Professional P1608dn
 - LaserJet Professional P1609dn
 - LaserJet Professional p 1102w
-
-### Samsung: needs JBIG compression, missing from the Alpine driver
-
-- CLP-200
-- CLP-300
-- CLP-310
-- CLP-310N
-- CLP-315
-- CLP-600
-- CLX-216X
-- CLX-2170
-- CLX-3160
-
-### Xerox: needs JBIG compression, missing from the Alpine driver
-
-- Phaser 6110
 
