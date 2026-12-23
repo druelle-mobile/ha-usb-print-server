@@ -1,0 +1,4 @@
+configuration:
+  server_port:
+    name: Port du serveur d'impression
+    description: Laissez 631, sauf si vous avez changé le port de l'application Serveur d'impression USB.

@@ -5,6 +5,7 @@ on:
     paths:
       - .github/weekly/**
       - .github/workflows/weekly*.yml
+      - airprint_announcer/Dockerfile
       - docs/printer-list.py
       - tests/weekly.sh
       - usb_print_server/Dockerfile

@@ -14,8 +14,8 @@ the house.
 - **Locked down**: no web interface, no remote administration, local network only.
 
 > [!NOTE]
-> **Confirmed on paper so far:** Samsung ML-1674 (ML-1670 series), from Windows 11 and Android. For the
-> other printers, automated tests cover detection, drivers and printing up to the USB port. Reports are
+> **Confirmed on paper so far:** Samsung ML-1674 (ML-1670 series), from Windows 11, macOS, iOS and
+> Android. For the other printers, automated tests cover detection, drivers and printing up to the USB port. Reports are
 > welcome, whether it works or not.
 
 ## Supported printers
@@ -54,8 +54,17 @@ You need Home Assistant OS on a 64-bit PC (`amd64`).
 
 ## Adding the printer to your devices
 
+### Automatically: the AirPrint announcer
+
+Install the second app of this repository, **Annonce AirPrint**, and start it. The printers then show up on
+their own in the print dialogs of iPhone, iPad, Mac and Android. There is nothing to configure.
+
+It is optional and separate on purpose: announcements need access to the network of the machine, and this
+app sees neither the USB ports nor the documents (see [Security](#security)).
+
+### By hand
+
 Replace `YOUR_HA_IP` with the IP address of Home Assistant and `QUEUE` with the name shown in the log.
-The printer does not show up by itself: it is added once, by hand (see [Security](#security)).
 
 **Windows 11**: open **Terminal (Admin)** (right-click on the Start button) and paste, with your address:
 
@@ -71,8 +80,9 @@ $port = Get-PrinterPort | Where-Object Description -eq "IPP Port" | Select-Objec
 Add-Printer -Name "My printer" -DriverName "Microsoft IPP Class Driver" -PortName $port.Name
 ```
 
-**macOS**: **System Settings > Printers & Scanners > Add Printer > IP**, protocol **IPP**, address
-`YOUR_HA_IP`, queue `printers/QUEUE`.
+**macOS**: in the Terminal, `lpadmin -p QUEUE -E -v ipp://YOUR_HA_IP:631/printers/QUEUE -m everywhere`. The
+**IP** tab of the printer settings does not always offer AirPrint, and its generic PostScript driver does not
+work with this server.
 
 **Linux**: `lpadmin -p QUEUE -E -v ipp://YOUR_HA_IP:631/printers/QUEUE -m everywhere`
 
@@ -131,14 +141,14 @@ Alpine packages, including security fixes.
 - Printing is limited to the allowed networks, 200 MB per job and 20 jobs at a time.
 - Only PDF, PWG, URF, JPEG and PNG files are accepted: no PostScript, no raw data by default.
 - The app has no access to Home Assistant, the Supervisor or Docker, and has its own AppArmor profile.
-- Automatic discovery (AirPrint) would need access to every network interface of the machine. Adding the
-  printer by hand avoids it.
+- The print server is isolated from the network of the machine. Only the optional AirPrint announcer has
+  access to it, to say that the printers exist. It reads their list from the print server, nothing else.
 - Any device of the allowed networks can print without a password. Never open port 631 to the Internet.
 
 ## Development
 
-The CI builds the image, prints a page with a sample of the drivers, then runs the app with fake USB
-printers. Started by hand with `all_drivers`, it goes through every driver. The tests are in
+The CI builds the images, prints a page with a sample of the drivers, runs the app with fake USB
+printers, then looks for them over the network as an iPhone does. Started by hand with `all_drivers`, it goes through every driver. The tests are in
 [tests/](tests) and need Linux, Docker and AppArmor. `docs/PRINTERS.md` is generated.
 
 Versions follow [semantic versioning](https://semver.org) and are computed from the titles of merged pull
@@ -153,7 +163,7 @@ packages are listed in [packages.tsv](usb_print_server/drivers/packages.tsv).
 ## License
 
 The files of this repository are under the [MIT license](LICENSE). The image is built on your machine from
-Alpine packages (CUPS, Ghostscript, HPLIP, brlaser and others) and from the sources of SpliX and JBIG-KIT
+Alpine packages (CUPS, Ghostscript, HPLIP, brlaser, Avahi and others) and from the sources of SpliX and JBIG-KIT
 (GPL). They keep their own licenses.
 
 ## Français
@@ -170,8 +180,8 @@ les ordinateurs et téléphones de la maison.
 - **Verrouillée** : ni interface web, ni administration à distance, réseau local seulement.
 
 > [!NOTE]
-> **Confirmée sur papier à ce jour :** Samsung ML-1674 (série ML-1670), depuis Windows 11 et Android. Pour
-> les autres imprimantes, des tests automatiques couvrent la détection, les pilotes et l'impression jusqu'au
+> **Confirmée sur papier à ce jour :** Samsung ML-1674 (série ML-1670), depuis Windows 11, macOS, iOS et
+> Android. Pour les autres imprimantes, des tests automatiques couvrent la détection, les pilotes et l'impression jusqu'au
 > port USB. Les retours sont bienvenus, que ça marche ou non.
 
 ### Imprimantes prises en charge
@@ -211,8 +221,18 @@ Il faut Home Assistant OS sur un PC 64 bits (`amd64`).
 
 ### Ajouter l'imprimante sur vos appareils
 
+#### Automatiquement : l'annonce AirPrint
+
+Installez la deuxième application de ce dépôt, **Annonce AirPrint**, et démarrez-la. Les imprimantes
+apparaissent alors toutes seules dans les fenêtres d'impression des iPhone, iPad, Mac et Android. Il n'y a
+rien à configurer.
+
+Elle est facultative, et séparée exprès : les annonces ont besoin d'un accès au réseau de la machine, et
+cette application ne voit ni les ports USB ni les documents (voir [Sécurité](#sécurité)).
+
+#### À la main
+
 Remplacez `IP_DE_HA` par l'adresse IP de Home Assistant et `FILE` par le nom affiché dans le journal.
-L'imprimante n'apparaît pas toute seule : on l'ajoute une fois, à la main (voir [Sécurité](#sécurité)).
 
 **Windows 11** : ouvrez **Terminal (administrateur)** (clic droit sur le bouton Démarrer) et collez, avec
 votre adresse :
@@ -229,8 +249,9 @@ $port = Get-PrinterPort | Where-Object Description -eq "IPP Port" | Select-Objec
 Add-Printer -Name "Mon imprimante" -DriverName "Microsoft IPP Class Driver" -PortName $port.Name
 ```
 
-**macOS** : **Réglages Système > Imprimantes et scanners > Ajouter une imprimante > IP**, protocole **IPP**,
-adresse `IP_DE_HA`, file d'attente `printers/FILE`.
+**macOS** : dans le Terminal, `lpadmin -p FILE -E -v ipp://IP_DE_HA:631/printers/FILE -m everywhere`.
+L'onglet **IP** des réglages d'imprimantes ne propose pas toujours AirPrint, et son pilote PostScript
+générique ne marche pas avec ce serveur.
 
 **Linux** : `lpadmin -p FILE -E -v ipp://IP_DE_HA:631/printers/FILE -m everywhere`
 
@@ -290,12 +311,12 @@ reconstruite avec les derniers paquets Alpine, correctifs de sécurité compris.
 - L'impression est limitée aux réseaux autorisés, à 200 Mo par travail et à 20 travaux à la fois.
 - Seuls les fichiers PDF, PWG, URF, JPEG et PNG sont acceptés : ni PostScript, ni données brutes par défaut.
 - L'application n'a aucun accès à Home Assistant, au Supervisor ou à Docker, et a son propre profil AppArmor.
-- La détection automatique (AirPrint) exigerait un accès à toutes les interfaces réseau de la machine.
-  L'ajout à la main l'évite.
+- Le serveur d'impression est isolé du réseau de la machine. Seule l'annonce AirPrint, facultative, y a
+  accès, pour signaler que les imprimantes existent. Elle lit leur liste sur le serveur, rien d'autre.
 - Tout appareil des réseaux autorisés peut imprimer sans mot de passe. N'ouvrez jamais le port 631 sur Internet.
 
 ### Licence
 
 Les fichiers de ce dépôt sont sous [licence MIT](LICENSE). L'image est construite sur votre machine à partir
-de paquets Alpine (CUPS, Ghostscript, HPLIP, brlaser et d'autres) et des sources de SpliX et de JBIG-KIT
+de paquets Alpine (CUPS, Ghostscript, HPLIP, brlaser, Avahi et d'autres) et des sources de SpliX et de JBIG-KIT
 (GPL). Ils gardent leur propre licence.

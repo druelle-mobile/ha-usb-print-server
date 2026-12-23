@@ -1,0 +1,115 @@
+#!/bin/sh
+# Announces the printers of the USB print server on the local network (mDNS, DNS-SD), so that
+# AirPrint finds them. It only asks the print server for its list of printers.
+set -u
+umask 022
+unset SUPERVISOR_TOKEN HASSIO_TOKEN SUPERVISOR_SOCKET
+export LC_ALL=C
+
+SHARE=/usr/share/announcer
+CHECK_EVERY=${CHECK_EVERY:-30}
+PORT=$(jq -r '.server_port // 631' /data/options.json 2>/dev/null || echo 631)
+
+log() { printf '[%s] %s\n' "$(date '+%F %H:%M:%S')" "$*"; }
+
+# Network interfaces that lead to the router: neither Docker nor VPN ones.
+lan_interfaces() { ip -4 route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p' | sort -u; }
+
+lan_address() { ip -4 -o addr show dev "$1" scope global | awk '{ sub(/\/.*/, "", $4); print $4; exit }'; }
+
+start_avahi() {
+    # IPv4 only: the print server only accepts the IPv4 networks it was given.
+    cat > /run/announcer/avahi.conf <<CONF
+[server]
+host-name=usb-print-server
+use-ipv4=yes
+use-ipv6=no
+allow-interfaces=$(echo "$1" | tr '\n' ',' | sed 's/,$//')
+enable-dbus=no
+[wide-area]
+enable-wide-area=no
+[publish]
+publish-hinfo=no
+publish-workstation=no
+publish-aaaa-on-ipv4=no
+[reflector]
+enable-reflector=no
+[rlimits]
+CONF
+    avahi-daemon --no-chroot --no-proc-title -f /run/announcer/avahi.conf 2>&1 &
+    pid=$!
+    log "Announcing on $(echo "$1" | tr '\n' ' ')as usb-print-server.local."
+}
+
+service_name() { sed -n 's/.*<name>\(.*\)<\/name>.*/\1/p' "$1"; }
+
+# Asks for the printers and updates the announcements if something changed.
+refresh() {
+    mkdir -p /run/announcer/new
+    find /run/announcer/new -name '*.service' -delete
+    if ipptool -tv -T 10 "ipp://$address:$PORT/" "$SHARE/printers.test" > /run/announcer/reply 2>&1; then
+        failures=0
+        awk -v DIR=/run/announcer/new -v PORT="$PORT" -f "$SHARE/services.awk" /run/announcer/reply
+    else
+        failures=$((failures + 1))
+        if [ "$failures" -eq 3 ]; then
+            log "The print server does not answer at $address:$PORT. Is it started, and is this network allowed?"
+            log "Its answer: $(grep -iE 'status-code|forbidden|error|unable' /run/announcer/reply | head -n 1)"
+        fi
+        # Keep the announcements during a short restart of the print server.
+        [ "$failures" -ge 3 ] || return 0
+    fi
+    diff -r /run/announcer/new /etc/avahi/services > /dev/null 2>&1 && return 0
+    # Only touch what changed, so that the other printers stay announced.
+    for file in /etc/avahi/services/*.service; do
+        [ -e "$file" ] || continue
+        [ ! -e "/run/announcer/new/${file##*/}" ] || continue
+        log "No longer announced: $(service_name "$file")."
+        rm -f "$file"
+    done
+    for file in /run/announcer/new/*.service; do
+        [ -e "$file" ] || continue
+        cmp -s "$file" "/etc/avahi/services/${file##*/}" && continue
+        cp "$file" /etc/avahi/services/
+        log "Announced: $(service_name "$file")."
+    done
+    [ -n "$(ls /etc/avahi/services)" ] || log "No printer to announce."
+    kill -HUP "$pid"
+}
+
+stop_avahi() {
+    [ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null && wait "$pid" 2>/dev/null
+    pid=''
+}
+
+stop() {
+    log "Stop requested."
+    stop_avahi
+    exit 0
+}
+
+pid=''
+failures=0
+interfaces=''
+trap stop TERM INT
+mkdir -p /run/announcer /run/avahi-daemon
+log "AirPrint announcer ${APP_VERSION:-}"
+while :; do
+    now=$(lan_interfaces)
+    if [ -z "$now" ]; then
+        [ "$interfaces" = none ] || log "No network yet."
+        interfaces=none
+    else
+        if [ "$now" != "$interfaces" ] || ! kill -0 "$pid" 2>/dev/null; then
+            stop_avahi
+            interfaces=$now
+            start_avahi "$now"
+            sleep 2 &
+            wait $!
+        fi
+        address=$(lan_address "$(echo "$now" | head -n 1)")
+        [ -z "$address" ] || refresh
+    fi
+    sleep "$CHECK_EVERY" &
+    wait $!
+done
