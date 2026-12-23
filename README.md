@@ -57,7 +57,11 @@ You need Home Assistant OS on a 64-bit PC (`amd64`).
 ### Automatically: the AirPrint announcer
 
 Install the second app of this repository, **Annonce AirPrint**, and start it. The printers then show up on
-their own in the print dialogs of iPhone, iPad, Mac and Android. There is nothing to configure.
+their own in the print dialogs of iPhone, iPad, Mac and Android. There is nothing to configure. Finding and
+printing this way is confirmed on iOS and macOS.
+
+On a Mac, add the printer in **System Settings > Printers & Scanners > Add Printer** and keep the choice
+already made in **Use**: it is the name of the printer, such as "Samsung ML-1670, 2.0.0".
 
 It is optional and separate on purpose: announcements need access to the network of the machine, and this
 app sees neither the USB ports nor the documents (see [Security](#security)).
@@ -89,7 +93,7 @@ work with this server.
 **Android**: in the printing settings, **Default Print Service > Add printer > Add printer by IP
 address**, then `ipp://YOUR_HA_IP:631/printers/QUEUE`.
 
-**iPhone, iPad**: edit `YOUR_HA_IP` and `QUEUE` in [phone/printer.mobileconfig](phone/printer.mobileconfig),
+**iPhone, iPad**: iOS has no field to type an address, so this takes a profile. Edit `YOUR_HA_IP` and `QUEUE` in [phone/printer.mobileconfig](phone/printer.mobileconfig),
 send yourself the file, open it and install the profile in **Settings > General > VPN & Device
 Management**. It is reported as unsigned, which is expected.
 
@@ -225,7 +229,11 @@ Il faut Home Assistant OS sur un PC 64 bits (`amd64`).
 
 Installez la deuxième application de ce dépôt, **Annonce AirPrint**, et démarrez-la. Les imprimantes
 apparaissent alors toutes seules dans les fenêtres d'impression des iPhone, iPad, Mac et Android. Il n'y a
-rien à configurer.
+rien à configurer. La détection et l'impression par ce moyen sont confirmées sur iOS et macOS.
+
+Sur un Mac, ajoutez l'imprimante dans **Réglages Système > Imprimantes et scanners > Ajouter une imprimante**
+et gardez le choix déjà fait dans **Utiliser** : c'est le nom de l'imprimante, par exemple « Samsung ML-1670,
+2.0.0 ».
 
 Elle est facultative, et séparée exprès : les annonces ont besoin d'un accès au réseau de la machine, et
 cette application ne voit ni les ports USB ni les documents (voir [Sécurité](#sécurité)).
@@ -258,7 +266,7 @@ générique ne marche pas avec ce serveur.
 **Android** : dans les réglages d'impression, **Service d'impression par défaut > Ajouter une imprimante >
 Ajouter au moyen de l'adresse IP**, puis `ipp://IP_DE_HA:631/printers/FILE`.
 
-**iPhone, iPad** : remplacez `YOUR_HA_IP` et `QUEUE` dans
+**iPhone, iPad** : iOS ne permet pas de saisir une adresse, il faut donc un profil. Remplacez `YOUR_HA_IP` et `QUEUE` dans
 [phone/printer.mobileconfig](phone/printer.mobileconfig), envoyez-vous le fichier, ouvrez-le, puis installez
 le profil dans **Réglages > Général > VPN et gestion de l'appareil**. Il est signalé comme non signé, c'est
 normal.
