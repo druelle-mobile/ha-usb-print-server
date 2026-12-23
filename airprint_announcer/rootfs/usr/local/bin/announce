@@ -62,7 +62,8 @@ refresh() {
     diff -r /run/announcer/new /etc/avahi/services > /dev/null 2>&1 && return 0
     # Only touch what changed, so that the other printers stay announced.
     for file in /etc/avahi/services/*.service; do
-        [ -e "$file" ] && [ ! -e "/run/announcer/new/${file##*/}" ] || continue
+        [ -e "$file" ] || continue
+        [ ! -e "/run/announcer/new/${file##*/}" ] || continue
         log "No longer announced: $(service_name "$file")."
         rm -f "$file"
     done
