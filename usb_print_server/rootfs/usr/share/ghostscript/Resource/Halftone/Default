@@ -1,0 +1,34 @@
+%!PS-Adobe-3.0 Resource-Halftone
+% Default halftone of Ghostscript: how greys become dots. Ghostscript looks for it here by itself.
+%
+% Toner spreads around each dot, so dark greys must be sent lighter than asked or they come out black.
+% Ghostscript does it with a transfer function, but too little for the ML-1670. Here the correction is part
+% of the dots.
+%
+% Ghostscript also has a shortcut for 8-bit grey images, which applies the dots the wrong way round on this
+% kind of device and darkens them. It gives it up when the transfer function is not strictly in order
+% (gx_transfer_is_monotonic): this one swaps levels 1 and 2 out of 255, which get the same ink anyway.
+%
+% It only applies to the printers adapted to JBIG in aliases.tsv, known by their compression (21).
+% For the others nothing is defined, and Ghostscript carries on with its own settings.
+%
+% Same dots as Ghostscript at 600 dpi (45 degrees, 106 lines per inch). A pixel stays white from the grey
+% given below (1 to 255). For a grey g between 0 and 1, the share of white is
+%   g^0.6 + 0.08 * exp(-((g - 0.05) / 0.12)^2) * min(1, g / 0.04)
+% chosen on paper with an ML-1674. tests/greys.py checks the result.
+systemdict /cupsCompression known { systemdict /cupsCompression get 21 eq } { false } ifelse {
+  /Default <<
+    /HalftoneType 3 /Width 8 /Height 8
+    /TransferFunction { dup 0.002 gt 1 index 0.01 lt and { 0.0118 exch sub } if }
+    /Thresholds <
+    295c818c77421a14
+    3db2e9b865090108
+    57e2fcd04a030105
+    73a7ca9c2f0d0611
+    7c461f1724608691
+    690a020739acefbe
+    4f03010453dcf6d6
+    340b060f6ea1c496
+    >
+  >> /Halftone defineresource pop
+} if

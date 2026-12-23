@@ -160,6 +160,32 @@ send image/pwg-raster /page.pwg || { cat "$tmp/reply"; fail "PWG refused"; }
 expect_print
 ok "a PWG Raster sent over the network reaches the printer as SPL"
 
+# --- Greys ------------------------------------------------------------------------------
+check_greys() { # check_greys WHAT
+    wait_for_output
+    docker exec $app cat /tmp/output-Samsung-ML-1670 > "$tmp/greys.spl"
+    expect_print
+    python3 "$root/tests/check_qpdl.py" "$tmp/greys.spl" "$tmp/greys.pbm" || fail "unexpected data for $1"
+    python3 "$root/tests/greys.py" check "$tmp/greys.pbm" || fail "wrong greys for $1"
+}
+python3 "$root/tests/greys.py" make "$tmp/greys.pdf"
+docker cp "$tmp/greys.pdf" client:/greys.pdf
+send application/pdf /greys.pdf || { cat "$tmp/reply"; fail "grey PDF refused"; }
+check_greys "a PDF"
+docker exec -i -e OUTFORMAT=raster -e FINAL_CONTENT_TYPE=image/pwg-raster $app sh -c \
+    '/usr/lib/cups/filter/gstoraster 1 ci page 1 media=iso_a4_210x297mm 2> /dev/null' \
+    < "$tmp/greys.pdf" > "$tmp/greys.pwg"
+docker cp "$tmp/greys.pwg" client:/greys.pwg
+send image/pwg-raster /greys.pwg || { cat "$tmp/reply"; fail "grey PWG refused"; }
+check_greys "a PWG Raster"
+ok "shapes and images get the same greys, and dark greys stay apart"
+python3 "$root/tests/greys.py" photo "$tmp/photo.pdf"
+docker cp "$tmp/photo.pdf" client:/photo.pdf
+start=$(date +%s)
+send application/pdf /photo.pdf || { cat "$tmp/reply"; fail "photo refused"; }
+expect_print
+ok "a very detailed full-page photo is ready in $(($(date +%s) - start)) s"
+
 # --- Several printers -----------------------------------------------------------------
 plug 1-2 'Brother HL-2130 series' B1 'MFG:Brother;CMD:PJL,HBP;MDL:HL-2130 series;CLS:PRINTER;'
 plug 1-3 'HP LaserJet 1020' H1 'MFG:Hewlett-Packard;MDL:HP LaserJet 1020;CMD:ZJS;CLS:PRINTER;'
