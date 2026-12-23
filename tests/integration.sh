@@ -179,6 +179,12 @@ docker cp "$tmp/greys.pwg" client:/greys.pwg
 send image/pwg-raster /greys.pwg || { cat "$tmp/reply"; fail "grey PWG refused"; }
 check_greys "a PWG Raster"
 ok "shapes and images get the same greys, and dark greys stay apart"
+python3 "$root/tests/greys.py" photo "$tmp/photo.pdf"
+docker cp "$tmp/photo.pdf" client:/photo.pdf
+start=$(date +%s)
+send application/pdf /photo.pdf || { cat "$tmp/reply"; fail "photo refused"; }
+expect_print
+ok "a very detailed full-page photo is ready in $(($(date +%s) - start)) s"
 
 # --- Several printers -----------------------------------------------------------------
 plug 1-2 'Brother HL-2130 series' B1 'MFG:Brother;CMD:PJL,HBP;MDL:HL-2130 series;CLS:PRINTER;'
