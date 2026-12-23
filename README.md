@@ -14,8 +14,9 @@ the house.
 - **Locked down**: no web interface, no remote administration, local network only.
 
 > [!NOTE]
-> This project is young. Automated tests cover detection, drivers and printing up to the USB port, but
-> no printer has been confirmed on paper yet. Reports are welcome.
+> **Confirmed on paper so far:** Samsung ML-1674 (ML-1670 series), from Windows 11 and Android. For the
+> other printers, automated tests cover detection, drivers and printing up to the USB port. Reports are
+> welcome, whether it works or not.
 
 ## Supported printers
 
@@ -56,9 +57,19 @@ You need Home Assistant OS on a 64-bit PC (`amd64`).
 Replace `YOUR_HA_IP` with the IP address of Home Assistant and `QUEUE` with the name shown in the log.
 The printer does not show up by itself: it is added once, by hand (see [Security](#security)).
 
-**Windows 11**: **Settings > Bluetooth & devices > Printers & scanners > Add device > Add manually >
-Select a shared printer by name**, then paste `http://YOUR_HA_IP:631/printers/QUEUE`. If a driver is
-requested, choose **Microsoft > Microsoft IPP Class Driver**.
+**Windows 11**: open **Terminal (Admin)** (right-click on the Start button) and paste, with your address:
+
+```powershell
+Add-Printer -Name "My printer" -IppURL "http://YOUR_HA_IP:631/printers/QUEUE"
+```
+
+Wait a minute. If the printer does not show up in **Printers & scanners**, or if a second try says that it
+already exists, Windows prepared the connection but not the printer itself. Finish with:
+
+```powershell
+$port = Get-PrinterPort | Where-Object Description -eq "IPP Port" | Select-Object -Last 1
+Add-Printer -Name "My printer" -DriverName "Microsoft IPP Class Driver" -PortName $port.Name
+```
 
 **macOS**: **System Settings > Printers & Scanners > Add Printer > IP**, protocol **IPP**, address
 `YOUR_HA_IP`, queue `printers/QUEUE`.
@@ -131,9 +142,9 @@ printers. Started by hand with `all_drivers`, it goes through every driver. The 
 [tests/](tests) and need Linux, Docker and AppArmor. `docs/PRINTERS.md` is generated.
 
 Versions follow [semantic versioning](https://semver.org) and are computed from the titles of merged pull
-requests: `fix:` leads to 1.2.**4**, `feat:` to 1.**3**.0 and `feat!:` to **2**.0.0 (a minor version before
-1.0). `docs:`, `ci:`, `test:`, `refactor:` and `chore:` do not lead to a new version. A release pull request
-gathers the changes; merging it publishes the version, and Home Assistant offers the update.
+requests: `fix:` leads to 1.2.**4**, `feat:` to 1.**3**.0 and `feat!:` to **2**.0.0. `docs:`, `ci:`, `test:`, `refactor:` and `chore:` do not lead to a new version. A release pull request
+gathers the changes; merging it publishes the version, and Home Assistant offers the update. GitHub holds
+the checks of pull requests opened by a workflow: start them with **Approve workflows to run**.
 
 Every Monday, a workflow rebuilds the image with the latest Alpine packages, tries the driver packages that
 are new in Alpine, and opens a pull request with what changed. Nothing is merged without a review. The driver
@@ -159,8 +170,9 @@ les ordinateurs et téléphones de la maison.
 - **Verrouillée** : ni interface web, ni administration à distance, réseau local seulement.
 
 > [!NOTE]
-> Ce projet est jeune. Des tests automatiques couvrent la détection, les pilotes et l'impression jusqu'au
-> port USB, mais aucune imprimante n'a encore été confirmée sur papier. Les retours sont bienvenus.
+> **Confirmée sur papier à ce jour :** Samsung ML-1674 (série ML-1670), depuis Windows 11 et Android. Pour
+> les autres imprimantes, des tests automatiques couvrent la détection, les pilotes et l'impression jusqu'au
+> port USB. Les retours sont bienvenus, que ça marche ou non.
 
 ### Imprimantes prises en charge
 
@@ -202,10 +214,20 @@ Il faut Home Assistant OS sur un PC 64 bits (`amd64`).
 Remplacez `IP_DE_HA` par l'adresse IP de Home Assistant et `FILE` par le nom affiché dans le journal.
 L'imprimante n'apparaît pas toute seule : on l'ajoute une fois, à la main (voir [Sécurité](#sécurité)).
 
-**Windows 11** : **Paramètres > Bluetooth et appareils > Imprimantes et scanners > Ajouter un appareil >
-Ajouter manuellement > Sélectionner une imprimante partagée par nom**, puis collez
-`http://IP_DE_HA:631/printers/FILE`. Si un pilote est demandé, choisissez **Microsoft > Microsoft IPP Class
-Driver**.
+**Windows 11** : ouvrez **Terminal (administrateur)** (clic droit sur le bouton Démarrer) et collez, avec
+votre adresse :
+
+```powershell
+Add-Printer -Name "Mon imprimante" -IppURL "http://IP_DE_HA:631/printers/FILE"
+```
+
+Attendez une minute. Si l'imprimante n'apparaît pas dans **Imprimantes et scanners**, ou si un deuxième
+essai répond qu'elle existe déjà, Windows a préparé la connexion mais pas l'imprimante. Terminez avec :
+
+```powershell
+$port = Get-PrinterPort | Where-Object Description -eq "IPP Port" | Select-Object -Last 1
+Add-Printer -Name "Mon imprimante" -DriverName "Microsoft IPP Class Driver" -PortName $port.Name
+```
 
 **macOS** : **Réglages Système > Imprimantes et scanners > Ajouter une imprimante > IP**, protocole **IPP**,
 adresse `IP_DE_HA`, file d'attente `printers/FILE`.

@@ -65,7 +65,8 @@ def main():
     print(f"{total} models have a driver. Models of the same family often work too: if yours is close to one")
     print("of these but is not recognised, see [Forcing a driver](../README.md#forcing-a-driver).")
     print("Printers of any brand that speak PCL XL, PostScript or PCL 5 use a generic driver.\n")
-    print("A driver being listed does not mean that it was tried on the real printer.\n")
+    print("A driver being listed does not mean that it was tried on the real printer. Confirmed on paper so far:")
+    print("Samsung ML-1674 (ML-1670 series).\n")
     print("| Brand | Models |\n| --- | --- |")
     brands = sorted(b for b in supported if supported[b])
     for brand in brands:
