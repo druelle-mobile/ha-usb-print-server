@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/druelle-mobile/ha-usb-print-server/compare/v0.10.0...v1.0.0) (2026-12-23)
+
+
+### New
+
+* first printer confirmed on paper, a Samsung ML-1674, from Windows 11 and Android ([1b6694c](https://github.com/druelle-mobile/ha-usb-print-server/commit/1b6694cb8ee83aedc0ca2c73cb99366933393775))
+
+
+### Fixes and updates
+
+* give a method to add the printer on Windows 11 that really works ([1b6694c](https://github.com/druelle-mobile/ha-usb-print-server/commit/1b6694cb8ee83aedc0ca2c73cb99366933393775))
+
 ## [0.10.0](https://github.com/druelle-mobile/ha-usb-print-server/compare/v0.9.0...v0.10.0) (2026-12-23)
 
 
