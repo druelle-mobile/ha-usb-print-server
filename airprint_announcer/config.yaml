@@ -1,5 +1,5 @@
 name: Annonce AirPrint
-version: "1.0.0" # x-release-please-version
+version: "1.1.0" # x-release-please-version
 slug: airprint_announcer
 description: Fait apparaître les imprimantes du Serveur d'impression USB sur iPhone, iPad, Mac et Android
 url: https://github.com/druelle-mobile/ha-usb-print-server

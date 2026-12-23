@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/druelle-mobile/ha-usb-print-server/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+
+### New
+
+* announce the printers over AirPrint with an optional second app ([#8](https://github.com/druelle-mobile/ha-usb-print-server/issues/8)) ([5c85af3](https://github.com/druelle-mobile/ha-usb-print-server/commit/5c85af337e151c1438a6be1dab14b6d8f63a11d4))
+
 ## [1.0.0](https://github.com/druelle-mobile/ha-usb-print-server/compare/v0.10.0...v1.0.0) (2026-12-23)
 
 
