@@ -70,19 +70,41 @@ app sees neither the USB ports nor the documents (see [Security](#security)).
 
 Replace `YOUR_HA_IP` with the IP address of Home Assistant and `QUEUE` with the name shown in the log.
 
-**Windows 11**: open **Terminal (Admin)** (right-click on the Start button) and paste, with your address:
+**Windows 11**: open **Terminal (Admin)** (right-click on the Start button), paste this block with your
+address and the name you like, then press Enter. It takes about 20 seconds.
 
 ```powershell
-Add-Printer -Name "My printer" -IppURL "http://YOUR_HA_IP:631/printers/QUEUE"
+& {
+  $name = "My printer"
+  $url = "http://YOUR_HA_IP:631/printers/QUEUE"
+
+  $ports = "HKLM:\SYSTEM\CurrentControlSet\Control\Print\Monitors\WSD Port\Ports"
+  # Windows connects to the printer and prepares its port and driver.
+  $job = Start-Job { Add-Printer -Name $using:name -IppURL $using:url -ErrorAction Stop }
+  $added = $null; $ready = 0
+  foreach ($second in 1..60) {
+    Start-Sleep 1
+    $id = Get-PnpDevice | Where-Object InstanceId -like "SWD\IPP\*" | Where-Object { $url -eq
+      (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName "{656A3BB3-ECC0-43FD-8477-4AE0404A96CD} 4102").Data }
+    $port = Get-ChildItem $ports -ErrorAction Ignore | Where-Object { $id -and
+      $id.InstanceId -like "*\$($_.GetValue('Printer UUID'))" } | Select-Object -First 1
+    if (-not $port) { if ($job.State -ne "Running") { break }; continue }
+    $added = Get-Printer | Where-Object PortName -eq $port.PSChildName | Select-Object -First 1
+    if ($added) { break }
+    # Windows often stops there, without creating the printer: do it.
+    $driver = Get-PrinterDriver "Microsoft IPP Class Driver" -ErrorAction Ignore
+    if ($driver -and ++$ready -gt 5) {
+      Add-Printer -Name $name -DriverName $driver.Name -PortName $port.PSChildName
+      $added = Get-Printer | Where-Object PortName -eq $port.PSChildName; break
+    }
+  }
+  if ($added) { "Ready: $($added.Name)" }
+  else { Receive-Job $job -ErrorAction Continue; "Not added. Check the address, the name (not already used) and that the printer is in the log." }
+  Remove-Job $job -Force
+}
 ```
 
-Wait a minute. If the printer does not show up in **Printers & scanners**, or if a second try says that it
-already exists, Windows prepared the connection but not the printer itself. Finish with:
-
-```powershell
-$port = Get-PrinterPort | Where-Object Description -eq "IPP Port" | Select-Object -Last 1
-Add-Printer -Name "My printer" -DriverName "Microsoft IPP Class Driver" -PortName $port.Name
-```
+It can be pasted again safely, for example after an attempt that did not finish.
 
 **macOS**: in the Terminal, `lpadmin -p QUEUE -E -v ipp://YOUR_HA_IP:631/printers/QUEUE -m everywhere`. The
 **IP** tab of the printer settings does not always offer AirPrint, and its generic PostScript driver does not
@@ -242,20 +264,41 @@ cette application ne voit ni les ports USB ni les documents (voir [Sécurité](#
 
 Remplacez `IP_DE_HA` par l'adresse IP de Home Assistant et `FILE` par le nom affiché dans le journal.
 
-**Windows 11** : ouvrez **Terminal (administrateur)** (clic droit sur le bouton Démarrer) et collez, avec
-votre adresse :
+**Windows 11** : ouvrez **Terminal (administrateur)** (clic droit sur le bouton Démarrer), collez ce bloc
+avec votre adresse et le nom de votre choix, puis appuyez sur Entrée. Il faut environ 20 secondes.
 
 ```powershell
-Add-Printer -Name "Mon imprimante" -IppURL "http://IP_DE_HA:631/printers/FILE"
+& {
+  $name = "Mon imprimante"
+  $url = "http://IP_DE_HA:631/printers/FILE"
+
+  $ports = "HKLM:\SYSTEM\CurrentControlSet\Control\Print\Monitors\WSD Port\Ports"
+  # Windows se connecte à l'imprimante et prépare son port et son pilote.
+  $job = Start-Job { Add-Printer -Name $using:name -IppURL $using:url -ErrorAction Stop }
+  $added = $null; $ready = 0
+  foreach ($second in 1..60) {
+    Start-Sleep 1
+    $id = Get-PnpDevice | Where-Object InstanceId -like "SWD\IPP\*" | Where-Object { $url -eq
+      (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName "{656A3BB3-ECC0-43FD-8477-4AE0404A96CD} 4102").Data }
+    $port = Get-ChildItem $ports -ErrorAction Ignore | Where-Object { $id -and
+      $id.InstanceId -like "*\$($_.GetValue('Printer UUID'))" } | Select-Object -First 1
+    if (-not $port) { if ($job.State -ne "Running") { break }; continue }
+    $added = Get-Printer | Where-Object PortName -eq $port.PSChildName | Select-Object -First 1
+    if ($added) { break }
+    # Windows s'arrête souvent là, sans créer l'imprimante : on le fait.
+    $driver = Get-PrinterDriver "Microsoft IPP Class Driver" -ErrorAction Ignore
+    if ($driver -and ++$ready -gt 5) {
+      Add-Printer -Name $name -DriverName $driver.Name -PortName $port.PSChildName
+      $added = Get-Printer | Where-Object PortName -eq $port.PSChildName; break
+    }
+  }
+  if ($added) { "Prête : $($added.Name)" }
+  else { Receive-Job $job -ErrorAction Continue; "Pas ajoutée. Vérifiez l'adresse, le nom (pas déjà pris) et que l'imprimante est dans le journal." }
+  Remove-Job $job -Force
+}
 ```
 
-Attendez une minute. Si l'imprimante n'apparaît pas dans **Imprimantes et scanners**, ou si un deuxième
-essai répond qu'elle existe déjà, Windows a préparé la connexion mais pas l'imprimante. Terminez avec :
-
-```powershell
-$port = Get-PrinterPort | Where-Object Description -eq "IPP Port" | Select-Object -Last 1
-Add-Printer -Name "Mon imprimante" -DriverName "Microsoft IPP Class Driver" -PortName $port.Name
-```
+Vous pouvez le recoller sans risque, par exemple après un essai qui n'a pas abouti.
 
 **macOS** : dans le Terminal, `lpadmin -p FILE -E -v ipp://IP_DE_HA:631/printers/FILE -m everywhere`.
 L'onglet **IP** des réglages d'imprimantes ne propose pas toujours AirPrint, et son pilote PostScript
